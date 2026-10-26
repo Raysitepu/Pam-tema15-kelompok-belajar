@@ -25,9 +25,11 @@ fun KolomTeks(
     placeholder: String? = null,
     singleLine: Boolean = true,
     isError: Boolean = false,
-    pesanError: String? = null
+    pesanError: String? = null,
+    enabled: Boolean = true
 ) {
     OutlinedTextField(
+        enabled = enabled,
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },

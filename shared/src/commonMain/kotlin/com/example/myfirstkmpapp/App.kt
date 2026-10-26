@@ -26,13 +26,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import com.example.myfirstkmpapp.ui.LayarSesiBelajar
+import com.example.myfirstkmpapp.ui.FormSesiScreen
+import com.example.myfirstkmpapp.ui.FormSesiViewModel
 
 @Composable
 @Preview
 fun App() {
+    var tampilForm by rememberSaveable { mutableStateOf(false) }
+    val formViewModel = viewModel { FormSesiViewModel() }
     MaterialTheme(
         colorScheme = lightColorScheme(
             primary = Color(0xFF5145B8),
@@ -42,7 +48,18 @@ fun App() {
             onSurfaceVariant = Color(0xFF626A7D)
         )
     ) {
-        LayarSesiBelajar()
+        if (tampilForm) {
+            FormSesiScreen(
+                viewModel = formViewModel,
+                onKembali = { tampilForm = false },
+                onSelesai = { tampilForm = false }
+            )
+        } else {
+            LayarSesiBelajar(onBuatSesi = {
+                formViewModel.resetForm()
+                tampilForm = true
+            })
+        }
     }
 }
 

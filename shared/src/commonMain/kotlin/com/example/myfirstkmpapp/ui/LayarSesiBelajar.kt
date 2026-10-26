@@ -16,13 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myfirstkmpapp.daftarAnggota
 import com.example.myfirstkmpapp.data.cariSesi
-import com.example.myfirstkmpapp.data.daftarSesiBelajarContoh
 import com.example.myfirstkmpapp.data.filterBerdasarkanStatus
 import com.example.myfirstkmpapp.data.urutkanBerdasarkanWaktu
 import com.example.myfirstkmpapp.model.SesiBelajar
@@ -41,13 +39,12 @@ private val pilihanStatus = listOf(
 
 /** Layar pemakai dataset dan helper koleksi, tanpa menyalin logika filter di UI. */
 @Composable
-fun LayarSesiBelajar(semuaSesi: List<SesiBelajar> = daftarSesiBelajarContoh) {
+fun LayarSesiBelajar(onBuatSesi: () -> Unit) {
     val daftarSesi by PenyimpananSesiBelajar.daftar.collectAsState()
     var kataKunci by rememberSaveable { mutableStateOf("") }
     var indeksStatus by rememberSaveable { mutableIntStateOf(0) }
     var terbaruDulu by rememberSaveable { mutableStateOf(true) }
     var tampilKelompok by rememberSaveable { mutableStateOf(false) }
-    var tampilDialogTambah by rememberSaveable { mutableStateOf(false) }
     var sesiTerpilih by remember { mutableStateOf<SesiBelajar?>(null) }
     // Posisi baru mencegah key item mempertahankan guliran dari urutan sebelumnya.
     val posisiDaftar = key(kataKunci, indeksStatus, terbaruDulu) {
@@ -66,7 +63,7 @@ fun LayarSesiBelajar(semuaSesi: List<SesiBelajar> = daftarSesiBelajarContoh) {
         containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { tampilDialogTambah = true },
+                onClick = onBuatSesi,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = Color.White,
                 shape = RoundedCornerShape(16.dp),
@@ -194,18 +191,6 @@ fun LayarSesiBelajar(semuaSesi: List<SesiBelajar> = daftarSesiBelajarContoh) {
         DialogDetailSesi(
             sesi = sesi,
             onDismiss = { sesiTerpilih = null }
-        )
-    }
-    if (tampilDialogTambah) {
-        DialogTambahSesi(
-            daftarMataKuliah = remember(daftarSesi) {
-                daftarSesi.map { it.mataKuliah }.distinctBy { it.kode }
-            },
-            onDismiss = { tampilDialogTambah = false },
-            onTambahSesi = { sesiBaru ->
-                PenyimpananSesiBelajar.tambah(sesiBaru)
-                tampilDialogTambah = false
-            }
         )
     }
     if (tampilKelompok) {

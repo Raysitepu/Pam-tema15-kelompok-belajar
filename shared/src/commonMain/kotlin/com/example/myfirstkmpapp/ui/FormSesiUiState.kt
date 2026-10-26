@@ -5,7 +5,7 @@ import com.example.myfirstkmpapp.model.MataKuliah
 
 /**
  * State antarmuka untuk layar formulir tambah sesi belajar (Layar ke-2 Bank Proyek).
- * Dikerjakan oleh Marcel Kevin Togap Siagian (123140054).
+ * Pengembangan Checkpoint 4: Ray Regan Sitepu (123140047).
  *
  * Menerapkan prinsip Modul 4:
  * 1. State seminimal mungkin: Properti `bisaSimpan` dihitung lewat `get()`, bukan disimpan manual.
@@ -22,13 +22,13 @@ data class FormSesiUiState(
     val pesanError: String? = null,
     val pesanSukses: String? = null
 ) {
-    val mataKuliahTerpilih: MataKuliah
-        get() = daftarMataKuliah.getOrElse(indeksMataKuliah) {
-            MataKuliah("IF25-22017", "Pengembangan Aplikasi Mobile", 3)
-        }
+    val mataKuliahTerpilih: MataKuliah?
+        get() = daftarMataKuliah.getOrNull(indeksMataKuliah)
 
     val bisaSimpan: Boolean
         get() = judul.trim().isNotBlank() &&
+                judul.length <= 60 &&
+                mataKuliahTerpilih != null &&
                 waktuMulai.trim().isNotBlank() &&
                 tempatAtauLink.trim().isNotBlank() &&
                 !sedangMenyimpan

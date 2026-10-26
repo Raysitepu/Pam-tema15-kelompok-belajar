@@ -78,7 +78,7 @@ fun FormSesiScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    TextButton(onClick = onKembali) {
+                    TextButton(onClick = onKembali, enabled = !state.sedangMenyimpan) {
                         Text("← Kembali ke Daftar", fontWeight = FontWeight.SemiBold)
                     }
                     Surface(
@@ -148,6 +148,7 @@ fun FormSesiScreen(
                     KolomTeks(
                         label = "Topik / Judul Sesi *",
                         value = state.judul,
+                        enabled = !state.sedangMenyimpan,
                         onValueChange = viewModel::ubahJudul,
                         placeholder = "Contoh: Pembahasan ViewModel dan StateFlow",
                         modifier = Modifier.fillMaxWidth()
@@ -176,6 +177,7 @@ fun FormSesiScreen(
                         state.daftarMataKuliah.forEachIndexed { index, matkul ->
                             FilterChip(
                                 selected = state.indeksMataKuliah == index,
+                                enabled = !state.sedangMenyimpan,
                                 onClick = { viewModel.ubahIndeksMataKuliah(index) },
                                 label = { Text(matkul.kode) }
                             )
@@ -193,7 +195,8 @@ fun FormSesiScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "${state.mataKuliahTerpilih.nama} (${state.mataKuliahTerpilih.sks} SKS)",
+                                state.mataKuliahTerpilih?.let { "${it.nama} (${it.sks} SKS)" }
+                                    ?: "Pilih mata kuliah yang tersedia",
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Medium,
                                 style = MaterialTheme.typography.bodySmall
@@ -206,6 +209,7 @@ fun FormSesiScreen(
                 KolomTeks(
                     label = "Jadwal Sesi (Format ISO yyyy-MM-dd'T'HH:mm) *",
                     value = state.waktuMulai,
+                    enabled = !state.sedangMenyimpan,
                     onValueChange = viewModel::ubahWaktuMulai,
                     placeholder = "2026-10-25T14:00",
                     modifier = Modifier.fillMaxWidth()
@@ -221,11 +225,13 @@ fun FormSesiScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
                             selected = !state.isOnline,
+                            enabled = !state.sedangMenyimpan,
                             onClick = { viewModel.ubahIsOnline(false) },
                             label = { Text("Tatap Muka (Luring)") }
                         )
                         FilterChip(
                             selected = state.isOnline,
+                            enabled = !state.sedangMenyimpan,
                             onClick = { viewModel.ubahIsOnline(true) },
                             label = { Text("Daring (Online)") }
                         )
@@ -236,6 +242,7 @@ fun FormSesiScreen(
                 KolomTeks(
                     label = if (state.isOnline) "Tautan Pertemuan (Google Meet / Zoom URL) *" else "Ruang / Tempat Belajar *",
                     value = state.tempatAtauLink,
+                    enabled = !state.sedangMenyimpan,
                     onValueChange = viewModel::ubahTempatAtauLink,
                     placeholder = if (state.isOnline) "https://meet.google.com/..." else "Lab Komputer 3 / Ruang Diskusi",
                     modifier = Modifier.fillMaxWidth()
@@ -257,7 +264,7 @@ fun FormSesiScreen(
                             letterSpacing = 1.sp
                         )
                         val judulTampil = if (state.judul.isNotBlank()) {
-                            "${state.mataKuliahTerpilih.kode.substringAfter("-")}: ${state.judul.trim()}"
+                            "${state.mataKuliahTerpilih?.kode?.substringAfter("-") ?: ""}: ${state.judul.trim()}"
                         } else {
                             "(Judul sesi masih kosong)"
                         }
@@ -283,6 +290,7 @@ fun FormSesiScreen(
                 ) {
                     OutlinedButton(
                         onClick = onKembali,
+                        enabled = !state.sedangMenyimpan,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
                     ) {
