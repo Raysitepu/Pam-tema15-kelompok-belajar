@@ -1,4 +1,4 @@
-# PAM — Tema 15: Kelompok Belajar
+# PAM — Tema 15: Kelompok Belajar (Checkpoint 2)
 **IF25-22017 Pengembangan Aplikasi Mobile**  
 Program Studi Teknik Informatika — Institut Teknologi Sumatera (ITERA)
 
@@ -27,25 +27,7 @@ Program Studi Teknik Informatika — Institut Teknologi Sumatera (ITERA)
 ## Branching
 Branch `main` digunakan sebagai *base template* proyek. Setiap penambahan fitur dan tugas mingguan dikerjakan pada branch terpisah:
 - `main`: Base template awal proyek KMP.
-- `Tugas<minggu>`: Branch pengerjaan checkpoint/fitur berkala sebelum di-merge via Pull Request (contoh: `Tugas1`).
-
----
-
-## Dokumentasi Checkpoint 1
-
-Pada tahap **Checkpoint 1**, kelompok telah berhasil menyelesaikan target utama pertemuan pertama:
-
-1. **Setup Lingkungan & KMP**:
-    - Berhasil menginisialisasi proyek berbasis **Compose Multiplatform** yang dapat berjalan pada target **Desktop (JVM)** dan **Android**.
-    - Menerapkan mekanisme **`expect` / `actual`** pada `Platform.kt` untuk menampilkan nama dan versi runtime platform aktif secara dinamis (`getPlatform().name`) pada header aplikasi.
-
-2. **Tampilan Identitas & Tema**:
-    - Menampilkan identitas **Tema 15: Kelompok Belajar** beserta deskripsinya pada header utama.
-    - Menampilkan kartu profil seluruh anggota kelompok (`AnggotaCard`) yang memuat Nama, NIM, inisial avatar dinamis, dan penanda peran (Ketua/Anggota).
-
-3. **Fitur Bonus Interaktivitas State & Animasi**:
-    - Menerapkan **State Management** menggunakan `remember { mutableStateOf(false) }` untuk mengontrol tombol interaktif buka/tutup (*toggle*) informasi jadwal sesi belajar kelompok.
-    - Mengintegrasikan komponen **`AnimatedVisibility`** agar kemunculan jadwal belajar memiliki efek transisi animasi yang halus dan responsif.
+- `Tugas2`: Branch pengerjaan Checkpoint 2 (Model Data, Coroutines, dan Flow).
 
 ---
 
@@ -131,15 +113,6 @@ Tangkapan layar yang diberikan kelompok berikut menunjukkan eksekusi runner mela
 
 ![Bukti eksekusi runner Checkpoint 2 melalui Gradle](./screenshoot/screenshot-terminal-checkpoint2.jpeg)
 
----
-
-## Tangkapan Layar Aplikasi (Screenshots)
-
-### 1. Tampilan di Desktop (JVM)
-![Desktop View](./screenshoot/screenshot-desktop.png)
-
-### 2. Tampilan di Android (Emulator / Device Fisik)
-![Android View](./screenshoot/screenshot-android.jpeg)
 ---
 
 ## Cara Menjalankan Aplikasi
