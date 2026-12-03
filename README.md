@@ -76,7 +76,7 @@ Seluruh test di `:shared:jvmTest` menggunakan `DriverFactory(JdbcSqliteDriver.IN
 - [`DriverFactoryTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/DriverFactoryTest.kt) (2 test): upsert/cari/hapus tabel `sesi_belajar` & `draf_sesi`, serta persistensi berkas SQLite antar buka-ulang driver.
 - [`PenyimpanDrafTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/PenyimpanDrafTest.kt) (3 test): `PenyimpanDrafSql` in-memory, auto-save `debounce(500)`, mempertahankan draf saat gagal simpan, dan menghapus draf saat sukses atau klik **Hapus draf**.
 - [`SumberSesiOfflineTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/SumberSesiOfflineTest.kt) (2 test): `segarkan()` atomik, cache lama utuh saat API error, `kirim()`, serta `DaftarSesiViewModel` menampilkan banner offline bersama cache lokal.
-- **Total hasil `:shared:jvmTest`**: **36 test lulus, 0 gagal, 0 dilewati** (termasuk test model, form, dan API sebelumnya).
+- **Total hasil `:shared:jvmTest`**: **56 test lulus, 0 gagal, 0 dilewati** (termasuk seluruh test P2–P7 tersinkron).
 
 ---
 

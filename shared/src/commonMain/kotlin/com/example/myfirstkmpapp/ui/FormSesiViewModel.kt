@@ -3,6 +3,7 @@ package com.example.myfirstkmpapp.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myfirstkmpapp.data.PenyimpananSesiBelajar
+import com.example.myfirstkmpapp.data.Sumber
 import com.example.myfirstkmpapp.data.local.DrafSesiForm
 import com.example.myfirstkmpapp.data.local.PenyimpanDraf
 import com.example.myfirstkmpapp.model.SesiBelajar
@@ -26,8 +27,17 @@ import kotlinx.coroutines.launch
 @OptIn(FlowPreview::class)
 class FormSesiViewModel(
     private val penyimpanDraf: PenyimpanDraf? = null,
-    private val simpanSesi: suspend (SesiBelajar) -> Unit = { PenyimpananSesiBelajar.tambah(it) },
+    sumber: Sumber<SesiBelajar>? = null,
+    private val simpanSesi: suspend (SesiBelajar) -> Unit = {
+        if (sumber != null) {
+            sumber.kirim(it)
+        } else {
+            PenyimpananSesiBelajar.tambah(it)
+        }
+    },
 ) : ViewModel() {
+
+    constructor(sumber: Sumber<SesiBelajar>) : this(penyimpanDraf = null, sumber = sumber)
 
     private val _uiState = MutableStateFlow(FormSesiUiState())
     val uiState: StateFlow<FormSesiUiState> = _uiState.asStateFlow()

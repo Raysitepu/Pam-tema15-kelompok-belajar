@@ -39,7 +39,8 @@ private val pilihanStatus = listOf(
 
 @Composable
 fun LayarSesiBelajar(
-    onBuatSesi: () -> Unit,
+    onTambahSesi: () -> Unit,
+    onPilihSesi: (Int) -> Unit,
     viewModel: DaftarSesiViewModel = viewModel { DaftarSesiViewModel() },
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -47,7 +48,6 @@ fun LayarSesiBelajar(
     var indeksStatus by rememberSaveable { mutableIntStateOf(0) }
     var terbaruDulu by rememberSaveable { mutableStateOf(true) }
     var tampilKelompok by rememberSaveable { mutableStateOf(false) }
-    var sesiTerpilih by remember { mutableStateOf<SesiBelajar?>(null) }
 
     val posisiDaftar = key(kataKunci, indeksStatus, terbaruDulu) {
         rememberLazyListState()
@@ -59,7 +59,7 @@ fun LayarSesiBelajar(
         containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = onBuatSesi,
+                onClick = onTambahSesi,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = Color.White,
                 shape = RoundedCornerShape(16.dp),
@@ -125,7 +125,6 @@ fun LayarSesiBelajar(
                             }
                         }
                     }
-
                     is DaftarSesiUiState.Gagal -> {
                         Box(
                             modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp),
@@ -282,19 +281,13 @@ fun LayarSesiBelajar(
                                 }
                             }
                             items(sesiTerlihat, key = { it.id }) { sesi ->
-                                KartuSesiBelajar(sesi = sesi, onKlik = { sesiTerpilih = sesi })
+                                KartuSesiBelajar(sesi = sesi, onKlik = { onPilihSesi(sesi.id) })
                             }
                         }
                     }
                 }
             }
         }
-    }
-    sesiTerpilih?.let { sesi ->
-        DialogDetailSesi(
-            sesi = sesi,
-            onDismiss = { sesiTerpilih = null }
-        )
     }
     if (tampilKelompok) {
         AlertDialog(

@@ -23,6 +23,9 @@ data class FormSesiUiState(
     val pesanSukses: String? = null,
     val drafTersimpan: Boolean = false,
 ) {
+    /** Alias status kirim untuk UI; satu sumber state mencegah loading yang tidak sinkron. */
+    val sedangMengirim: Boolean get() = sedangMenyimpan
+
     val mataKuliahTerpilih: MataKuliah?
         get() = daftarMataKuliah.getOrNull(indeksMataKuliah)
 
