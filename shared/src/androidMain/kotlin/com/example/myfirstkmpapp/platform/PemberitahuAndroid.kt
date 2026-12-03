@@ -3,17 +3,15 @@ package com.example.myfirstkmpapp.platform
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import androidx.core.app.ActivityCompat
-import androidx.core.app.NotificationChannelCompat
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import com.example.myfirstkmpapp.model.SesiBelajar
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,8 +41,7 @@ class PemberitahuAndroid(
         if (status != StatusIzinNotifikasi.DITOLAK) return false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
         val pernahDiminta = prefs.getBoolean(KUNCI_PERNAH_DIMINTA, false)
-        return pernahDiminta && !ActivityCompat.shouldShowRequestPermissionRationale(
-            activity,
+        return pernahDiminta && !activity.shouldShowRequestPermissionRationale(
             Manifest.permission.POST_NOTIFICATIONS,
         )
     }
@@ -73,23 +70,28 @@ class PemberitahuAndroid(
             return Result.failure(IllegalStateException("Izin notifikasi belum diberikan."))
         }
         return try {
-            val manager = NotificationManagerCompat.from(activity)
-            val kanal = NotificationChannelCompat.Builder(
-                ID_KANAL,
-                NotificationManagerCompat.IMPORTANCE_DEFAULT,
-            )
-                .setName("Pengingat Sesi Belajar")
-                .setDescription("Notifikasi pengingat jadwal diskusi Kelompok Belajar Tema 15.")
-                .build()
-            manager.createNotificationChannel(kanal)
+            val manager = activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val kanal = NotificationChannel(
+                    ID_KANAL,
+                    "Pengingat Sesi Belajar",
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ).apply {
+                    description = "Notifikasi pengingat jadwal diskusi Kelompok Belajar Tema 15."
+                }
+                manager.createNotificationChannel(kanal)
+                Notification.Builder(activity, ID_KANAL)
+            } else {
+                @Suppress("DEPRECATION")
+                Notification.Builder(activity)
+            }
 
             val ikon = activity.applicationInfo.icon.takeIf { it != 0 }
                 ?: android.R.drawable.ic_dialog_info
-            val notifikasi = NotificationCompat.Builder(activity, ID_KANAL)
+            val notifikasi = builder
                 .setSmallIcon(ikon)
                 .setContentTitle("Pengingat: ${sesi.judul.substringAfter(": ")}")
                 .setContentText("${sesi.mataKuliah.nama} · ${sesi.waktuMulai}")
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
                 .build()
 
@@ -113,10 +115,8 @@ class PemberitahuAndroid(
     }
 
     private fun bacaStatusSaatIni(): StatusIzinNotifikasi {
-        val manager = NotificationManagerCompat.from(activity)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val granted = ContextCompat.checkSelfPermission(
-                activity,
+            val granted = activity.checkSelfPermission(
                 Manifest.permission.POST_NOTIFICATIONS,
             ) == PackageManager.PERMISSION_GRANTED
             return when {
@@ -125,11 +125,13 @@ class PemberitahuAndroid(
                 else -> StatusIzinNotifikasi.BELUM_DIMINTA
             }
         }
-        return if (manager.areNotificationsEnabled()) {
-            StatusIzinNotifikasi.DIIZINKAN
+        val manager = activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val aktif = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            manager.areNotificationsEnabled()
         } else {
-            StatusIzinNotifikasi.DITOLAK
+            true
         }
+        return if (aktif) StatusIzinNotifikasi.DIIZINKAN else StatusIzinNotifikasi.DITOLAK
     }
 
     private companion object {
