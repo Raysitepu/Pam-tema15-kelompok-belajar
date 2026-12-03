@@ -42,19 +42,23 @@ import com.example.myfirstkmpapp.ui.DaftarSesiViewModel
 import com.example.myfirstkmpapp.ui.FormSesiScreen
 import com.example.myfirstkmpapp.ui.FormSesiViewModel
 import com.example.myfirstkmpapp.ui.LayarSesiBelajar
+import com.example.myfirstkmpapp.data.local.PenyimpanDrafSql
 
 @Composable
 @Preview
 fun App(driverFactory: DriverFactory? = null) {
     val driver = remember(driverFactory) { driverFactory?.buatDriver() }
+    val database = remember(driver) { driver?.let { KelompokBelajarDatabase(it) } }
     val httpClient = remember(driverFactory) { if (driverFactory != null) buatClient() else null }
-    val sumberDaftar: SumberDaftarSesi = remember(driver, httpClient) {
-        if (driver != null && httpClient != null) {
-            val database = KelompokBelajarDatabase(driver)
+    val sumberDaftar: SumberDaftarSesi = remember(database, httpClient) {
+        if (database != null && httpClient != null) {
             SumberSesiOffline(db = database, api = SesiApi(httpClient))
         } else {
             SumberDaftarSesiDummy()
         }
+    }
+    val penyimpanDraf = remember(database) {
+        database?.let { PenyimpanDrafSql(it.drafSesiQueries) }
     }
 
     DisposableEffect(driver, httpClient) {
@@ -65,7 +69,7 @@ fun App(driverFactory: DriverFactory? = null) {
     }
 
     var tampilForm by rememberSaveable { mutableStateOf(false) }
-    val formViewModel = viewModel { FormSesiViewModel() }
+    val formViewModel = viewModel { FormSesiViewModel(penyimpanDraf = penyimpanDraf) }
     val daftarViewModel = viewModel { DaftarSesiViewModel(sumberDaftar) }
 
     MaterialTheme(
@@ -85,10 +89,7 @@ fun App(driverFactory: DriverFactory? = null) {
             )
         } else {
             LayarSesiBelajar(
-                onBuatSesi = {
-                    formViewModel.resetForm()
-                    tampilForm = true
-                },
+                onBuatSesi = { tampilForm = true },
                 viewModel = daftarViewModel,
             )
         }
