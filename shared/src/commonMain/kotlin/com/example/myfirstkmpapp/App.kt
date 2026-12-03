@@ -1,9 +1,11 @@
 package com.example.myfirstkmpapp
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -11,6 +13,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,15 +35,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import com.example.myfirstkmpapp.ai.buatAsistenSesi
 import com.example.myfirstkmpapp.ui.LayarSesiBelajar
 import com.example.myfirstkmpapp.ui.FormSesiScreen
 import com.example.myfirstkmpapp.ui.FormSesiViewModel
+import com.example.myfirstkmpapp.ui.asisten.AsistenViewModel
+import com.example.myfirstkmpapp.ui.asisten.LayarAsisten
+
+private enum class LayarTugas9 { DAFTAR, ASISTEN, FORM }
 
 @Composable
 @Preview
-fun App() {
-    var tampilForm by rememberSaveable { mutableStateOf(false) }
+fun App(kunciGemini: String = "") {
+    var layar by rememberSaveable { mutableStateOf(LayarTugas9.DAFTAR) }
+    var layarSebelumnya by rememberSaveable { mutableStateOf(LayarTugas9.DAFTAR) }
     val formViewModel = viewModel { FormSesiViewModel() }
+    val asistenViewModel = viewModel(key = kunciGemini) {
+        AsistenViewModel(asisten = buatAsistenSesi(kunciGemini))
+    }
     MaterialTheme(
         colorScheme = lightColorScheme(
             primary = Color(0xFF5145B8),
@@ -48,17 +62,50 @@ fun App() {
             onSurfaceVariant = Color(0xFF626A7D)
         )
     ) {
-        if (tampilForm) {
-            FormSesiScreen(
-                viewModel = formViewModel,
-                onKembali = { tampilForm = false },
-                onSelesai = { tampilForm = false }
-            )
-        } else {
-            LayarSesiBelajar(onBuatSesi = {
-                formViewModel.resetForm()
-                tampilForm = true
-            })
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = {
+                if (layar != LayarTugas9.FORM) {
+                    NavigationBar {
+                        NavigationBarItem(
+                            selected = layar == LayarTugas9.DAFTAR,
+                            onClick = { layar = LayarTugas9.DAFTAR },
+                            icon = { Text("Sesi", fontWeight = FontWeight.Bold) },
+                            label = { Text("Beranda") },
+                        )
+                        NavigationBarItem(
+                            selected = layar == LayarTugas9.ASISTEN,
+                            onClick = { layar = LayarTugas9.ASISTEN },
+                            icon = { Text("AI", fontWeight = FontWeight.Bold) },
+                            label = { Text("Asisten") },
+                        )
+                    }
+                }
+            }
+        ) { innerPadding ->
+            Box(Modifier.fillMaxSize().padding(innerPadding)) {
+                when (layar) {
+                    LayarTugas9.DAFTAR -> LayarSesiBelajar(onBuatSesi = {
+                        formViewModel.resetForm()
+                        layarSebelumnya = LayarTugas9.DAFTAR
+                        layar = LayarTugas9.FORM
+                    })
+                    LayarTugas9.ASISTEN -> LayarAsisten(
+                        viewModel = asistenViewModel,
+                        onPakaiDiForm = { saran ->
+                            formViewModel.resetForm()
+                            formViewModel.terapkanSaran(saran)
+                            layarSebelumnya = LayarTugas9.ASISTEN
+                            layar = LayarTugas9.FORM
+                        },
+                    )
+                    LayarTugas9.FORM -> FormSesiScreen(
+                        viewModel = formViewModel,
+                        onKembali = { layar = layarSebelumnya },
+                        onSelesai = { layar = LayarTugas9.DAFTAR }
+                    )
+                }
+            }
         }
     }
 }
