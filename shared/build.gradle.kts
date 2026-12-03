@@ -83,3 +83,12 @@ kotlin {
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
 }
+
+val evaluasiLive = providers.gradleProperty("runGeminiEvaluation").orElse("false")
+val evaluasiRoot = rootProject.layout.projectDirectory.asFile.absolutePath
+tasks.withType<Test>().configureEach {
+    systemProperty("runGeminiEvaluation", evaluasiLive.get())
+    systemProperty("evaluasiProjectRoot", evaluasiRoot)
+    // Evaluasi eksplisit harus selalu mengambil keluaran baru dari API.
+    if (evaluasiLive.get() == "true") outputs.upToDateWhen { false }
+}
