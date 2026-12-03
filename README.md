@@ -62,7 +62,7 @@ Pengujian lapisan jaringan, repository, dan integrasi ViewModel dijalankan melal
 - [`SesiBelajarDtoTest.kt`](shared/src/commonTest/kotlin/com/example/myfirstkmpapp/SesiBelajarDtoTest.kt) (4 test): konversi DTO <-> domain model.
 - [`SumberSesiJaringanTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/SumberSesiJaringanTest.kt) (3 test): `SumberSesiJaringan.semua()`/`ambil()`/`pantau()`/`kirim()` via `MockEngine`, propagasi error HTTP 500, serta `SumberSesiBelajarDummy.semua()`/`kirim()`/`ambil()`.
 - [`FormSesiKirimTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/FormSesiKirimTest.kt) (3 test): pengiriman sesi lewat `Sumber` & penanganan error kirim.
-- Total hasil `:shared:jvmTest`: **43 test lulus, 0 gagal, 0 dilewati**.
+- Total hasil `:shared:jvmTest`: **49 test lulus, 0 gagal, 0 dilewati** (termasuk suite P5 tersinkron).
 
 ### Tangkapan Layar Checkpoint 6 (Desktop JVM — Tiga Keadaan Jaringan)
 
