@@ -59,7 +59,7 @@ Checkpoint 8 mengabstraksikan fitur platform wajib **Tema 15 (Notifikasi)** di `
 
 - [`PengingatNotifikasiTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/PengingatNotifikasiTest.kt) (4 test): fitur simpan (`FormSesiViewModel`) & detail (`DetailSesiViewModel`) tetap normal saat izin ditolak, simulasi perubahan izin `PemberitahuPalsu`, serta uji UI jalur diterima & ditolak permanen.
 - [`PengaturanPengingatUiTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/PengaturanPengingatUiTest.kt) (4 test): menunda dialog izin, menyetujui izin, menolak izin dengan pesan ramah, dan tombol **Buka Pengaturan** saat ditolak permanen.
-- **Total hasil `:shared:jvmTest`**: **37 test lulus, 0 gagal, 0 dilewati**.
+- **Total hasil `:shared:jvmTest` (seluruh suite P2–P8 tersinkron)**: **64 test lulus, 0 gagal, 0 dilewati**.
 
 ---
 

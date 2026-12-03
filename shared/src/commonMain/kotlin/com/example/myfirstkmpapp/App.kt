@@ -22,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,14 +41,23 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.example.myfirstkmpapp.data.local.DriverFactory
+import com.example.myfirstkmpapp.data.local.PenyimpanDrafSql
+import com.example.myfirstkmpapp.data.local.SumberDaftarSesi
+import com.example.myfirstkmpapp.data.local.SumberDaftarSesiDummy
+import com.example.myfirstkmpapp.data.local.SumberSesiOffline
+import com.example.myfirstkmpapp.data.local.db.KelompokBelajarDatabase
+import com.example.myfirstkmpapp.data.remote.SesiApi
+import com.example.myfirstkmpapp.data.remote.buatClient
+import com.example.myfirstkmpapp.platform.Pemberitahu
+import com.example.myfirstkmpapp.platform.PemberitahuBelumTerpasang
+import com.example.myfirstkmpapp.ui.DaftarSesiViewModel
 import com.example.myfirstkmpapp.ui.FormSesiScreen
 import com.example.myfirstkmpapp.ui.FormSesiViewModel
 import com.example.myfirstkmpapp.ui.LayarSesiBelajar
 import com.example.myfirstkmpapp.ui.asisten.LayarAsisten
-import com.example.myfirstkmpapp.ui.profil.LayarProfil
+import com.example.myfirstkmpapp.ui.detail.DetailSesiViewModel
 import com.example.myfirstkmpapp.ui.detail.LayarDetailSesi
-import com.example.myfirstkmpapp.platform.Pemberitahu
-import com.example.myfirstkmpapp.platform.PemberitahuBelumTerpasang
 import com.example.myfirstkmpapp.ui.navigasi.RuteAsisten
 import com.example.myfirstkmpapp.ui.navigasi.RuteBeranda
 import com.example.myfirstkmpapp.ui.navigasi.RuteDetail
@@ -56,13 +66,39 @@ import com.example.myfirstkmpapp.ui.navigasi.RuteProfil
 import com.example.myfirstkmpapp.ui.navigasi.TAB_UTAMA
 import com.example.myfirstkmpapp.ui.navigasi.apakahTabUtama
 import com.example.myfirstkmpapp.ui.navigasi.pindahTab
+import com.example.myfirstkmpapp.ui.profil.LayarProfil
 
 @Composable
 @Preview
-fun App(pemberitahu: Pemberitahu = PemberitahuBelumTerpasang) {
+fun App(
+    pemberitahu: Pemberitahu = PemberitahuBelumTerpasang,
+    driverFactory: DriverFactory? = null,
+) {
+    val driver = remember(driverFactory) { driverFactory?.buatDriver() }
+    val database = remember(driver) { driver?.let { KelompokBelajarDatabase(it) } }
+    val httpClient = remember(driverFactory) { if (driverFactory != null) buatClient() else null }
+    val sumberDaftar: SumberDaftarSesi = remember(database, httpClient) {
+        if (database != null && httpClient != null) {
+            SumberSesiOffline(db = database, api = SesiApi(httpClient))
+        } else {
+            SumberDaftarSesiDummy()
+        }
+    }
+    val penyimpanDraf = remember(database) {
+        database?.let { PenyimpanDrafSql(it.drafSesiQueries) }
+    }
+
+    DisposableEffect(driver, httpClient) {
+        onDispose {
+            httpClient?.close()
+            driver?.close()
+        }
+    }
+
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val formViewModel = viewModel { FormSesiViewModel() }
+    val formViewModel = viewModel { FormSesiViewModel(penyimpanDraf = penyimpanDraf) }
+    val daftarViewModel = viewModel { DaftarSesiViewModel(sumberDaftar) }
 
     MaterialTheme(
         colorScheme = lightColorScheme(
@@ -101,6 +137,7 @@ fun App(pemberitahu: Pemberitahu = PemberitahuBelumTerpasang) {
                             navController.navigate(RuteForm)
                         },
                         onPilihSesi = { navController.navigate(RuteDetail(it)) },
+                        viewModel = daftarViewModel,
                     )
                 }
                 composable<RuteDetail> { entry ->
@@ -108,7 +145,13 @@ fun App(pemberitahu: Pemberitahu = PemberitahuBelumTerpasang) {
                     LayarDetailSesi(
                         id = rute.id,
                         pemberitahu = pemberitahu,
-                        onKembali = { navController.popBackStack() }
+                        onKembali = { navController.popBackStack() },
+                        viewModel = viewModel(key = "detail-${rute.id}") {
+                            DetailSesiViewModel(
+                                id = rute.id,
+                                sumberDaftar = sumberDaftar.pantauSemua(),
+                            )
+                        },
                     )
                 }
                 composable<RuteForm> {
@@ -140,9 +183,6 @@ fun SesiBelajarSection() {
     }
 }
 
-/**
- * Header aplikasi yang menampilkan judul tema, deskripsi, dan info platform aktif via expect/actual.
- */
 @Composable
 fun AppHeader(modifier: Modifier = Modifier) {
     Card(
@@ -201,4 +241,3 @@ fun AppHeader(modifier: Modifier = Modifier) {
         }
     }
 }
-

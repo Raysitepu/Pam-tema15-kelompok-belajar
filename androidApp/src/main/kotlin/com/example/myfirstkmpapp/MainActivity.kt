@@ -8,7 +8,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.myfirstkmpapp.data.local.DriverFactory
 import com.example.myfirstkmpapp.platform.PemberitahuAndroid
 import kotlinx.coroutines.CompletableDeferred
 
@@ -44,7 +46,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            App(pemberitahu = pemberitahu)
+            val driverFactory = remember { DriverFactory(applicationContext) }
+            App(pemberitahu = pemberitahu, driverFactory = driverFactory)
         }
     }
 
