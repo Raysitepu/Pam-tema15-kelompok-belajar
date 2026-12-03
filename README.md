@@ -1,4 +1,4 @@
-# PAM — Tema 15: Kelompok Belajar
+# PAM — Tema 15: Kelompok Belajar (Checkpoint 1)
 **IF25-22017 Pengembangan Aplikasi Mobile**  
 Program Studi Teknik Informatika — Institut Teknologi Sumatera (ITERA)
 
@@ -65,3 +65,4 @@ Pastikan Android Studio telah terpasang dengan plugin **Kotlin Multiplatform** s
 Cara paling cepat dan ringan untuk pengujian kode bersama tanpa emulator:
 ```bash
 ./gradlew :desktopApp:run
+```
