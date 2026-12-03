@@ -1,6 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
+    alias(libs.plugins.sqldelight)
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
@@ -44,16 +45,22 @@ kotlin {
     
     sourceSets {
         androidMain.dependencies {
+            implementation(libs.sqldelight.android)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
             implementation(libs.ktor.client.okhttp)
         }
         commonMain.dependencies {
+            implementation(libs.navigation.compose)
+            implementation(libs.compose.materialIconsCore)
+            implementation(libs.sqldelight.runtime)
+            implementation(libs.sqldelight.coroutines)
             implementation(libs.kotlinx.coroutinesCore)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
+            implementation(libs.ktor.client.logging)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
@@ -64,15 +71,20 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
         }
         jvmMain.dependencies {
+            implementation(libs.sqldelight.jvm)
             implementation(libs.ktor.client.cio)
         }
         iosMain.dependencies {
+            implementation(libs.sqldelight.native)
             implementation(libs.ktor.client.darwin)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
         jvmTest.dependencies {
+            implementation("org.jetbrains.compose.ui:ui-test-junit4:1.11.1")
+            implementation(compose.desktop.currentOs)
+            implementation(libs.kotlinx.coroutinesSwing)
             implementation(libs.kotlin.testJunit)
             implementation(libs.kotlinx.coroutinesTest)
             implementation(libs.ktor.client.mock)
@@ -91,4 +103,12 @@ tasks.withType<Test>().configureEach {
     systemProperty("evaluasiProjectRoot", evaluasiRoot)
     // Evaluasi eksplisit harus selalu mengambil keluaran baru dari API.
     if (evaluasiLive.get() == "true") outputs.upToDateWhen { false }
+}
+
+sqldelight {
+    databases {
+        create("KelompokBelajarDatabase") {
+            packageName.set("com.example.myfirstkmpapp.data.local.db")
+        }
+    }
 }

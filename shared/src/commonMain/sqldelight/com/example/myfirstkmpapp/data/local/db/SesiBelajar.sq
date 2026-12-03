@@ -1,0 +1,26 @@
+CREATE TABLE sesi_belajar (
+    id INTEGER NOT NULL PRIMARY KEY,
+    judul TEXT NOT NULL,
+    mata_kuliah_kode TEXT NOT NULL,
+    mata_kuliah_nama TEXT NOT NULL,
+    mata_kuliah_sks INTEGER NOT NULL,
+    waktu_mulai TEXT NOT NULL,
+    tautan_meeting TEXT,
+    status TEXT NOT NULL CHECK (status IN ('Dijadwalkan', 'Berlangsung', 'Selesai')),
+    ruang TEXT,
+    catatan TEXT
+);
+
+semua:
+SELECT * FROM sesi_belajar ORDER BY waktu_mulai DESC, id DESC;
+
+cariById:
+SELECT * FROM sesi_belajar WHERE id = ?;
+
+simpan:
+INSERT OR REPLACE INTO sesi_belajar
+(id, judul, mata_kuliah_kode, mata_kuliah_nama, mata_kuliah_sks, waktu_mulai, tautan_meeting, status, ruang, catatan)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+hapusSemua:
+DELETE FROM sesi_belajar;

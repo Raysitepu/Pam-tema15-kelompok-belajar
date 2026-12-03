@@ -50,8 +50,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun FormSesiScreen(
     viewModel: FormSesiViewModel = viewModel { FormSesiViewModel() },
-    onKembali: () -> Unit = {},
-    onSelesai: () -> Unit = {}
+    onKembali: () -> Unit,
+    onSelesai: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsState()
 
@@ -78,7 +78,7 @@ fun FormSesiScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    TextButton(onClick = onKembali, enabled = !state.sedangMenyimpan) {
+                    TextButton(onClick = onKembali, enabled = !state.sedangMengirim) {
                         Text("← Kembali ke Daftar", fontWeight = FontWeight.SemiBold)
                     }
                     Surface(
@@ -108,6 +108,27 @@ fun FormSesiScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+
+                if (state.drafTersimpan) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = "Draf tersimpan otomatis",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        TextButton(
+                            onClick = viewModel::hapusDraf,
+                            enabled = !state.sedangMenyimpan,
+                        ) {
+                            Text("Hapus draf")
+                        }
+                    }
                 }
 
                 // Pesan Error jika ada
@@ -148,7 +169,7 @@ fun FormSesiScreen(
                     KolomTeks(
                         label = "Topik / Judul Sesi *",
                         value = state.judul,
-                        enabled = !state.sedangMenyimpan,
+                        enabled = !state.sedangMengirim,
                         onValueChange = viewModel::ubahJudul,
                         placeholder = "Contoh: Pembahasan ViewModel dan StateFlow",
                         modifier = Modifier.fillMaxWidth()
@@ -177,7 +198,7 @@ fun FormSesiScreen(
                         state.daftarMataKuliah.forEachIndexed { index, matkul ->
                             FilterChip(
                                 selected = state.indeksMataKuliah == index,
-                                enabled = !state.sedangMenyimpan,
+                                enabled = !state.sedangMengirim,
                                 onClick = { viewModel.ubahIndeksMataKuliah(index) },
                                 label = { Text(matkul.kode) }
                             )
@@ -209,7 +230,7 @@ fun FormSesiScreen(
                 KolomTeks(
                     label = "Jadwal Sesi (Format ISO yyyy-MM-dd'T'HH:mm) *",
                     value = state.waktuMulai,
-                    enabled = !state.sedangMenyimpan,
+                    enabled = !state.sedangMengirim,
                     onValueChange = viewModel::ubahWaktuMulai,
                     placeholder = "2026-10-25T14:00",
                     modifier = Modifier.fillMaxWidth()
@@ -225,13 +246,13 @@ fun FormSesiScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
                             selected = !state.isOnline,
-                            enabled = !state.sedangMenyimpan,
+                            enabled = !state.sedangMengirim,
                             onClick = { viewModel.ubahIsOnline(false) },
                             label = { Text("Tatap Muka (Luring)") }
                         )
                         FilterChip(
                             selected = state.isOnline,
-                            enabled = !state.sedangMenyimpan,
+                            enabled = !state.sedangMengirim,
                             onClick = { viewModel.ubahIsOnline(true) },
                             label = { Text("Daring (Online)") }
                         )
@@ -242,7 +263,7 @@ fun FormSesiScreen(
                 KolomTeks(
                     label = if (state.isOnline) "Tautan Pertemuan (Google Meet / Zoom URL) *" else "Ruang / Tempat Belajar *",
                     value = state.tempatAtauLink,
-                    enabled = !state.sedangMenyimpan,
+                    enabled = !state.sedangMengirim,
                     onValueChange = viewModel::ubahTempatAtauLink,
                     placeholder = if (state.isOnline) "https://meet.google.com/..." else "Lab Komputer 3 / Ruang Diskusi",
                     modifier = Modifier.fillMaxWidth()
@@ -290,7 +311,7 @@ fun FormSesiScreen(
                 ) {
                     OutlinedButton(
                         onClick = onKembali,
-                        enabled = !state.sedangMenyimpan,
+                        enabled = !state.sedangMengirim,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -302,14 +323,14 @@ fun FormSesiScreen(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        if (state.sedangMenyimpan) {
+                        if (state.sedangMengirim) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(16.dp),
                                 color = Color.White,
                                 strokeWidth = 2.dp
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("Menyimpan...")
+                            Text("Mengirim...")
                         } else {
                             Text("Simpan Sesi")
                         }
