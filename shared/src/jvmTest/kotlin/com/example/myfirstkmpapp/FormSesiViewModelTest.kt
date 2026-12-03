@@ -1,6 +1,7 @@
 package com.example.myfirstkmpapp
 
 import androidx.lifecycle.ViewModelStore
+import com.example.myfirstkmpapp.ai.SaranSesi
 import com.example.myfirstkmpapp.data.PenyimpananSesiBelajar
 import com.example.myfirstkmpapp.model.StatusSesiBelajar
 import com.example.myfirstkmpapp.ui.FormSesiUiState
@@ -262,5 +263,36 @@ class FormSesiViewModelTest {
         val daftar = PenyimpananSesiBelajar.daftar.value
         assertEquals(awal + 2, daftar.size)
         assertEquals(daftar.size, daftar.map { it.id }.distinct().size)
+    }
+
+    @Test
+    fun terapkanSaranMengisiFormTanpaAutoSaveDanAmanUntukKodeTidakDikenal() {
+        val awalPenyimpanan = PenyimpananSesiBelajar.daftar.value
+        viewModel.terapkanSaran(
+            SaranSesi(
+                mataKuliahKode = "IF25-21012",
+                judulSaran = "  Review Normalisasi 3NF & Join  ",
+                rekomendasiJadwal = " 2026-10-30T19:30 ",
+                agendaRingkas = "Latihan SQL",
+            )
+        )
+        val state = viewModel.uiState.value
+        assertEquals("Review Normalisasi 3NF & Join", state.judul)
+        assertEquals("IF25-21012", state.mataKuliahTerpilih?.kode)
+        assertEquals("2026-10-30T19:30", state.waktuMulai)
+        assertEquals(awalPenyimpanan, PenyimpananSesiBelajar.daftar.value)
+
+        val indeksSebelum = state.indeksMataKuliah
+        viewModel.terapkanSaran(
+            SaranSesi(
+                mataKuliahKode = "KODE-TIDAK-ADA",
+                judulSaran = "a".repeat(80),
+                rekomendasiJadwal = "",
+                agendaRingkas = "Ringkas",
+            )
+        )
+        assertEquals(indeksSebelum, viewModel.uiState.value.indeksMataKuliah)
+        assertEquals("a".repeat(60), viewModel.uiState.value.judul)
+        assertEquals("2026-10-30T19:30", viewModel.uiState.value.waktuMulai)
     }
 }

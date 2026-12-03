@@ -2,6 +2,7 @@ package com.example.myfirstkmpapp.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.myfirstkmpapp.ai.SaranSesi
 import com.example.myfirstkmpapp.data.PenyimpananSesiBelajar
 import com.example.myfirstkmpapp.model.SesiBelajar
 import com.example.myfirstkmpapp.model.StatusSesiBelajar
@@ -105,5 +106,20 @@ class FormSesiViewModel(
 
     fun resetForm() {
         if (!_uiState.value.sedangMenyimpan) _uiState.value = FormSesiUiState()
+    }
+
+    /**
+     * Mengisi awal field formulir dari [saran] AI agar dapat ditinjau & diedit pengguna
+     * sebelum disimpan secara manual (tidak pernah auto-save).
+     */
+    fun terapkanSaran(saran: SaranSesi) = ubahState { state ->
+        val indeksCocok = state.daftarMataKuliah.indexOfFirst {
+            it.kode.equals(saran.mataKuliahKode.trim(), ignoreCase = true)
+        }
+        state.copy(
+            judul = saran.judulSaran.trim().take(60).ifBlank { state.judul },
+            indeksMataKuliah = if (indeksCocok >= 0) indeksCocok else state.indeksMataKuliah,
+            waktuMulai = saran.rekomendasiJadwal.trim().ifBlank { state.waktuMulai },
+        )
     }
 }
