@@ -287,3 +287,38 @@ Setelah menyimpan sesi **Diskusi MVVM dan Unit Test** (27 Oktober 2026, 16.00, L
 | Marcel Kevin Togap Siagian | 123140054 | Fondasi model sesi/mata kuliah/status, interaktivitas detail sesi, dan koordinasi integrasi kelompok. |
 
 Tabel mencatat bagian Ray untuk Checkpoint 4 serta komponen pendukung anggota lain yang sudah ada dalam proyek. Riwayat kontribusi Checkpoint 1–3 tetap dicatat pada bagian masing-masing di atas.
+
+---
+
+## Dokumentasi Checkpoint 6: Networking & REST API dengan Ktor
+
+Checkpoint 6 menghubungkan **Tema 15: Kelompok Belajar** ke lapisan jaringan REST API menggunakan **Ktor Client** multiplatform (`okhttp` Android, `darwin` iOS, `cio` Desktop/JVM), pemetaan DTO -> domain model, serta kontrak repository `Sumber<T>`.
+
+### Konfigurasi Base URL & Endpoint REST API
+
+- **Base URL default**: `BASE_URL_DEFAULT = "http://127.0.0.1:18080"` pada [`SesiApi.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/remote/SesiApi.kt) (dapat disuntikkan lewat parameter `baseUrl` untuk server lokal/staging/MockEngine).
+- **Endpoint utama**:
+  - `GET /sesi` — mengambil seluruh daftar sesi belajar (`SesiApi.semua()`).
+  - `GET /sesi/{id}` — mengambil detail satu sesi berdasarkan `id` (`SesiApi.ambil(id)`).
+  - `POST /sesi` — mengirim sesi belajar baru berformat JSON (`SesiApi.kirim(baru)`).
+- **Izin Android**: `<uses-permission android:name="android.permission.INTERNET" />` pada `androidApp/src/main/AndroidManifest.xml`.
+
+### Ringkasan Lapisan Jaringan & Repository
+
+| Bagian | Berkas | Tanggung Jawab |
+|:---|:---|:---|
+| Ktor Client & pesan error | [`data/remote/BuatClient.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/remote/BuatClient.kt) | `buatClient()` (`expectSuccess = true`, `ContentNegotiation` JSON `ignoreUnknownKeys = true`, `HttpTimeout` 15 detik, `Logging` level `INFO`) serta `pesanUntuk(e)` untuk menerjemahkan timeout / HTTP 4xx / 5xx / offline menjadi pesan ramah pengguna. |
+| DTO & Mapper | [`data/remote/SesiBelajarDto.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/remote/SesiBelajarDto.kt) | `SesiBelajarDto`, `SesiBelajarBaruDto`, `keSesiBelajar()`, dan `keDtoBaru()` yang menjaga skema JSON server tidak bocor ke UI/domain. |
+| API Client | [`data/remote/SesiApi.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/remote/SesiApi.kt) | Pembungkus endpoint `GET /sesi`, `GET /sesi/{id}`, dan `POST /sesi`. |
+| Kontrak & Dummy | [`data/Sumber.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/Sumber.kt), [`data/SumberSesiBelajarDummy.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/SumberSesiBelajarDummy.kt) | Memperluas `Sumber<T>` (`semua()`, `ambil(id)`, `pantau(id)`, `kirim(baru)`) dan menyesuaikan implementasi dummy agar kompatibel untuk fallback & runner. |
+| Repository Jaringan | [`data/remote/SumberSesiJaringan.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/remote/SumberSesiJaringan.kt) | Mengimplementasikan `Sumber<SesiBelajar>` lewat `SesiApi` dan memetakan DTO <-> domain model. |
+
+### Verifikasi Unit Test P6 (`MockEngine`)
+
+Pengujian lapisan jaringan dan repository dijalankan melalui `./gradlew :shared:jvmTest :androidApp:compileDebugKotlin :desktopApp:compileKotlin --console=plain`:
+
+- [`SesiApiTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/SesiApiTest.kt) (3 test): pemetaan DTO <-> domain semua varian status, `GET`/`POST` via `MockEngine`, serta `expectSuccess` HTTP 404 & 500 + `pesanUntuk()`.
+- [`SumberSesiJaringanTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/SumberSesiJaringanTest.kt) (3 test): `SumberSesiJaringan.semua()`/`ambil()`/`pantau()`/`kirim()` via `MockEngine`, propagasi error HTTP 500, serta `SumberSesiBelajarDummy.semua()`/`kirim()`/`ambil()`.
+- Total hasil `:shared:jvmTest`: **32 test lulus, 0 gagal, 0 dilewati**.
+
+*(Catatan status integrasi P6: tangkapan layar UI state `Memuat` / `Berhasil` / `Gagal + Coba lagi` akan ditambahkan setelah `DaftarSesiViewModel` & `LayarSesiBelajar` oleh Ripaldy serta wiring `FormSesiViewModel` & `App.kt` oleh Ray digabungkan ke `Tugas6`.)*
