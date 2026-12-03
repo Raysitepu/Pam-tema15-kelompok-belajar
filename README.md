@@ -312,13 +312,24 @@ Checkpoint 6 menghubungkan **Tema 15: Kelompok Belajar** ke lapisan jaringan RES
 | API Client | [`data/remote/SesiApi.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/remote/SesiApi.kt) | Pembungkus endpoint `GET /sesi`, `GET /sesi/{id}`, dan `POST /sesi`. |
 | Kontrak & Dummy | [`data/Sumber.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/Sumber.kt), [`data/SumberSesiBelajarDummy.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/SumberSesiBelajarDummy.kt) | Memperluas `Sumber<T>` (`semua()`, `ambil(id)`, `pantau(id)`, `kirim(baru)`) dan menyesuaikan implementasi dummy agar kompatibel untuk fallback & runner. |
 | Repository Jaringan | [`data/remote/SumberSesiJaringan.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/remote/SumberSesiJaringan.kt) | Mengimplementasikan `Sumber<SesiBelajar>` lewat `SesiApi` dan memetakan DTO <-> domain model. |
+| State & VM Daftar | [`ui/DaftarSesiUiState.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/DaftarSesiUiState.kt), [`ui/DaftarSesiViewModel.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/DaftarSesiViewModel.kt), [`ui/LayarSesiBelajar.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/LayarSesiBelajar.kt) | State eksklusif `Memuat`, `Berhasil`, `Gagal(pesan)` dengan `muatUlang()`, tombol **Coba lagi** / segarkan, serta rethrow `CancellationException`. |
+| Kirim Form & Wiring | [`ui/FormSesiViewModel.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/FormSesiViewModel.kt), [`App.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/App.kt) | Pengiriman sesi baru melalui `Sumber.kirim()` dengan guard `sedangMengirim` anti *double-submit* serta wiring `SumberSesiJaringan` di `App.kt`. |
 
 ### Verifikasi Unit Test P6 (`MockEngine`)
 
-Pengujian lapisan jaringan dan repository dijalankan melalui `./gradlew :shared:jvmTest :androidApp:compileDebugKotlin :desktopApp:compileKotlin --console=plain`:
+Pengujian lapisan jaringan, repository, dan integrasi ViewModel dijalankan melalui `./gradlew :shared:jvmTest :androidApp:compileDebugKotlin :desktopApp:compileKotlin --console=plain`:
 
-- [`SesiApiTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/SesiApiTest.kt) (3 test): pemetaan DTO <-> domain semua varian status, `GET`/`POST` via `MockEngine`, serta `expectSuccess` HTTP 404 & 500 + `pesanUntuk()`.
+- [`SesiApiTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/SesiApiTest.kt) (3 test) & [`SesiApiMockTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/SesiApiMockTest.kt) (4 test): pemetaan status, `GET`/`POST` via `MockEngine` (200/500/JSON rusak), serta `expectSuccess` + `pesanUntuk()`.
+- [`SesiBelajarDtoTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/SesiBelajarDtoTest.kt) (4 test): konversi DTO <-> domain model.
 - [`SumberSesiJaringanTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/SumberSesiJaringanTest.kt) (3 test): `SumberSesiJaringan.semua()`/`ambil()`/`pantau()`/`kirim()` via `MockEngine`, propagasi error HTTP 500, serta `SumberSesiBelajarDummy.semua()`/`kirim()`/`ambil()`.
-- Total hasil `:shared:jvmTest`: **32 test lulus, 0 gagal, 0 dilewati**.
+- [`FormSesiKirimTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/FormSesiKirimTest.kt) (3 test): pengiriman sesi lewat `Sumber` & penanganan error kirim.
+- Total hasil `:shared:jvmTest`: **43 test lulus, 0 gagal, 0 dilewati**.
 
-*(Catatan status integrasi P6: tangkapan layar UI state `Memuat` / `Berhasil` / `Gagal + Coba lagi` akan ditambahkan setelah `DaftarSesiViewModel` & `LayarSesiBelajar` oleh Ripaldy serta wiring `FormSesiViewModel` & `App.kt` oleh Ray digabungkan ke `Tugas6`.)*
+### Tangkapan Layar Checkpoint 6 (Desktop JVM — Tiga Keadaan Jaringan)
+
+Bukti tampilan aplikasi `App(baseUrl)` terhubung ke server HTTP lokal via `SumberSesiJaringan` + `SesiApi` (`GET /sesi`):
+
+| State Memuat | State Berhasil | State Gagal (HTTP 500) |
+|:---:|:---:|:---:|
+| <img src="./screenshoot/screenshot-checkpoint6-memuat.png" width="260" alt="State Memuat menampilkan CircularProgressIndicator dan teks Memuat daftar sesi belajar" /> | <img src="./screenshoot/screenshot-checkpoint6-berhasil.png" width="260" alt="State Berhasil menampilkan daftar sesi hasil pemetaan DTO dari REST API" /> | <img src="./screenshoot/screenshot-checkpoint6-gagal.png" width="260" alt="State Gagal menampilkan pesan ramah pengguna tanpa stacktrace dan tombol Coba lagi" /> |
+| `DaftarSesiUiState.Memuat` menampilkan indikator loading dan menonaktifkan tombol **Segarkan**. | `DaftarSesiUiState.Berhasil` menampilkan daftar sesi hasil konversi `SesiBelajarDto.keSesiBelajar()`. | `DaftarSesiUiState.Gagal` menampilkan pesan error ramah pengguna dan tombol **Coba lagi**. |
