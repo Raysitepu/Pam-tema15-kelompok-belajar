@@ -287,3 +287,31 @@ Setelah menyimpan sesi **Diskusi MVVM dan Unit Test** (27 Oktober 2026, 16.00, L
 | Marcel Kevin Togap Siagian | 123140054 | Fondasi model sesi/mata kuliah/status, interaktivitas detail sesi, dan koordinasi integrasi kelompok. |
 
 Tabel mencatat bagian Ray untuk Checkpoint 4 serta komponen pendukung anggota lain yang sudah ada dalam proyek. Riwayat kontribusi Checkpoint 1–3 tetap dicatat pada bagian masing-masing di atas.
+
+---
+
+## Dokumentasi Checkpoint 8: Fitur Khusus Platform — Notifikasi (Tema 15)
+
+Checkpoint 8 mengabstraksikan fitur platform wajib **Tema 15 (Notifikasi)** di `commonMain` melalui kontrak [`Pemberitahu`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/platform/Pemberitahu.kt) tanpa membocorkan tipe `android.*` atau `platform.UserNotifications.*` ke lapisan UI.
+
+### Pola Abstraksi & Target 3 Platform
+
+| Target Platform | Kelas / Komponen | Mekanisme & Penanganan Izin |
+|:---|:---|:---|
+| `commonMain` | [`Pemberitahu`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/platform/Pemberitahu.kt), [`PengaturanPengingat`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/pengingat/PengaturanPengingat.kt) | Kontrak `statusIzin` (`BELUM_DIMINTA`, `DIIZINKAN`, `DITOLAK`), dialog penjelasan sopan sebelum meminta izin, serta *graceful degradation* di [`LayarDetailSesi`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/detail/LayarDetailSesi.kt) & [`LayarProfil`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/profil/LayarProfil.kt). |
+| `androidMain` | `PemberitahuAndroid` *(disiapkan Marcel)* | `NotificationChannel` + `NotificationCompat` + runtime permission `POST_NOTIFICATIONS` (Android 13+/API 33+) + intent ke Pengaturan aplikasi saat ditolak permanen. |
+| `jvmMain` (Desktop) | `PemberitahuDesktop` *(disiapkan Ripaldy)* | `java.awt.SystemTray` dengan fallback log terstruktur jika tray tidak tersedia. |
+| `iosMain` | `PemberitahuIos` *(disiapkan Ripaldy)* | `UNUserNotificationCenter` (`requestAuthorizationWithOptions` & `UNNotificationRequest`). |
+| `commonTest` | [`PemberitahuPalsu`](shared/src/commonTest/kotlin/com/example/myfirstkmpapp/platform/PemberitahuPalsu.kt) | Implementasi tiruan yang dapat mensimulasikan izin diterima (`DIIZINKAN`) maupun ditolak permanen (`DITOLAK`) tanpa dependensi OS. |
+
+### Dua Jalur Izin & Verifikasi Test
+
+1. **Jalur Izin Diterima (`DIIZINKAN`)**: menekan **Aktifkan Pengingat Sesi** memunculkan dialog penjelasan sopan -> klik **Lanjutkan** -> memanggil `mintaIzin()` & `aktifkanPengingat(sesi)` lalu menampilkan konfirmasi berhasil.
+2. **Jalur Izin Ditolak (`DITOLAK`)**: apabila pengguna menolak atau menunda (*Nanti saja*), tidak ada notifikasi yang dikirim dan fitur utama (membuat sesi lewat `FormSesiViewModel` & melihat detail lewat `DetailSesiViewModel`) tetap berjalan normal; apabila ditolak permanen, UI menampilkan tombol **Buka Pengaturan**.
+
+Verifikasi lewat `./gradlew :shared:jvmTest :androidApp:compileDebugKotlin :desktopApp:compileKotlin --console=plain`:
+- [`PengingatNotifikasiTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/PengingatNotifikasiTest.kt) (4 test): fitur simpan & detail tetap normal saat izin ditolak, simulasi perubahan izin `PemberitahuPalsu`, serta uji UI jalur diterima & ditolak permanen.
+- [`PengaturanPengingatUiTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/PengaturanPengingatUiTest.kt) (4 test): menunda izin, menyetujui izin, menolak izin dengan pesan ramah, dan membuka pengaturan saat ditolak permanen.
+- Total hasil `:shared:jvmTest`: **37 test lulus, 0 gagal, 0 dilewati**.
+
+*(Catatan status integrasi P8: screenshot uji langsung kedua jalur izin pada perangkat Android API 33+ akan ditambahkan setelah adapter `PemberitahuAndroid` dan `PemberitahuDesktop`/`PemberitahuIos` digabungkan ke `Tugas8`.)*
