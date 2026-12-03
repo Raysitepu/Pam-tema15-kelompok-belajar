@@ -1,4 +1,4 @@
-# PAM — Tema 15: Kelompok Belajar
+# PAM — Tema 15: Kelompok Belajar (Checkpoint 3)
 **IF25-22017 Pengembangan Aplikasi Mobile**  
 Program Studi Teknik Informatika — Institut Teknologi Sumatera (ITERA)
 
@@ -21,87 +21,14 @@ Program Studi Teknik Informatika — Institut Teknologi Sumatera (ITERA)
 - **Fitur Platform Terintegrasi**: Notifikasi
 - **Teknologi**: Kotlin Multiplatform (KMP) & Compose Multiplatform
 - **Target Platform**: Android, Desktop (JVM), iOS
-- **Arsitektur Branch**:
-  - `main`: *Base template* proyek KMP.
-  - `Tugas<minggu>`: Branch pengerjaan checkpoint/fitur berkala sebelum di-*merge* via Pull Request (contoh: `Tugas1`, `Tugas2`, `Tugas3`).
+- **Branch Aktif**: `Tugas3` (Dasar Compose Multiplatform)
 
 ---
 
 ## Daftar Isi
-- [Dokumentasi Checkpoint 1: Setup Lingkungan & KMP](#dokumentasi-checkpoint-1-setup-lingkungan--kmp)
-- [Dokumentasi Checkpoint 2: Model Data, Coroutines, dan Flow](#dokumentasi-checkpoint-2-model-data-coroutines-dan-flow)
 - [Dokumentasi Checkpoint 3: Dasar Compose Multiplatform](#dokumentasi-checkpoint-3-dasar-compose-multiplatform)
 - [Galeri Tangkapan Layar (Screenshots)](#galeri-tangkapan-layar-screenshots)
 - [Cara Menjalankan Aplikasi](#cara-menjalankan-aplikasi)
-
----
-
-## Dokumentasi Checkpoint 1: Setup Lingkungan & KMP
-
-Pada tahap Checkpoint 1, kelompok menginisialisasi arsitektur multiplatform dasar dan menyusun tampilan awal aplikasi untuk mengenalkan identitas kelompok belajar.
-
-1. **Setup Lingkungan & Multiplatform:**
-   - Menginisialisasi proyek berbasis **Compose Multiplatform** yang dapat berjalan pada target **Android** dan **Desktop (JVM)**.
-   - Menerapkan mekanisme **`expect` / `actual`** pada `Platform.kt` untuk menampilkan nama serta runtime platform aktif secara dinamis (`getPlatform().name`) pada bilah header.
-2. **Identitas Tema & Anggota Kelompok:**
-   - Menampilkan banner identitas **Tema 15: Kelompok Belajar** beserta deskripsinya pada header utama.
-   - Menyusun kartu profil seluruh anggota kelompok (`AnggotaCard`) yang memuat Nama, NIM, avatar inisial dinamis, dan penanda peran (Ketua/Anggota).
-3. **Interaktivitas State & Animasi:**
-   - Menggunakan state lokal Compose (`remember { mutableStateOf(false) }`) untuk tombol interaktif *toggle* buka-tutup informasi jadwal belajar.
-   - Memanfaatkan komponen **`AnimatedVisibility`** untuk memberikan efek transisi kemunculan jadwal belajar yang halus dan responsif.
-
----
-
-## Dokumentasi Checkpoint 2: Model Data, Coroutines, dan Flow
-
-Pada tahap Checkpoint 2, kelompok mengembangkan model data, simulasi sumber data asinkron, serta pemantauan status sesi untuk Tema 15: Kelompok Belajar menggunakan Kotlin Coroutines dan Flow.
-
-1. **Model Data & Status Sesi Belajar:**
-   - Membuat data class [`MataKuliah`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/model/MataKuliah.kt) (kode, nama, SKS) serta [`SesiBelajar`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/model/SesiBelajar.kt) (ID, judul, mata kuliah, waktu mulai, tautan meeting nullable, dan status).
-   - Menggunakan sealed class [`StatusSesiBelajar`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/model/StatusSesiBelajar.kt) untuk tiga kondisi: `Dijadwalkan`, `Berlangsung(ruang)`, dan `Selesai(catatan)`; disertai fungsi `ringkas()` dan `label()`.
-2. **Implementasi Coroutines & Flow:**
-   - Mendefinisikan interface generik [`Sumber<T>`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/Sumber.kt) dengan `suspend fun ambil(id: Int): T` dan `fun pantau(id: Int): Flow<T>` sebagai kontrak akses data.
-   - Membuat [`SumberSesiBelajarDummy`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/SumberSesiBelajarDummy.kt) berisi tiga sesi contoh. Fungsi `ambil()` memakai `delay(1000)` untuk mensimulasikan pengambilan data secara asinkron.
-   - Menerapkan `flow`, `emit`, `delay`, dan `copy()` pada `pantau(id)` untuk mengirim perubahan status `Dijadwalkan` → `Berlangsung` → `Selesai` secara berurutan.
-3. **Pengujian Runner Konsol & Log Bukti:**
-   - Membuat [`runner/Main.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/runner/Main.kt) dengan `runBlocking` untuk memanggil `ambil(1)`, lalu `collect` pada `pantau(1)` dan mencetak pembaruan status sesi ke konsol.
-   - Terbukti berhasil dieksekusi dengan keluaran teks konsol:
-     ```text
-     Mengambil data sesi belajar...
-     Judul: Belajar Bareng Coroutines & Flow KMP
-     Mata Kuliah: Pengembangan Aplikasi Mobile
-     Status awal: Dijadwalkan
-
-     Sebelum collect flow
-     Status berubah: Dijadwalkan
-     Status berubah: Berlangsung(ruang=Lab Komputer 3 / Google Meet)
-     Status berubah: Selesai(catatan=Materi Coroutines dan Flow selesai didiskusikan)
-     Sesudah collect flow
-     ```
-   - Tangkapan layar bukti eksekusi runner melalui Gradle (`hotRunJvm`):
-     <br>
-     <img src="./screenshoot/screenshot-terminal-checkpoint2.jpeg" width="520" alt="Bukti eksekusi runner Checkpoint 2 melalui Gradle" />
-
-### Rangkuman Komponen Checkpoint 2
-
-| Komponen | Berkas Implementasi | Deskripsi / Peran |
-|:---|:---|:---|
-| Entitas Utama | [`model/SesiBelajar.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/model/SesiBelajar.kt) | `data class` menyimpan ID, judul, mata kuliah, waktu mulai, tautan meeting nullable, dan status sesi. |
-| Entitas Pendukung | [`model/MataKuliah.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/model/MataKuliah.kt) | `data class` menyimpan kode mata kuliah, nama, dan SKS. |
-| Status Sesi Belajar | [`model/StatusSesiBelajar.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/model/StatusSesiBelajar.kt) | `sealed class` untuk 3 status: `Dijadwalkan`, `Berlangsung(ruang)`, dan `Selesai(catatan)`. |
-| Kontrak Sumber Data | [`data/Sumber.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/Sumber.kt) | `interface` generik dengan `suspend fun ambil(id: Int): T` dan `fun pantau(id: Int): Flow<T>`. |
-| Sumber Data Dummy | [`data/SumberSesiBelajarDummy.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/SumberSesiBelajarDummy.kt) | Implementasi `Sumber<SesiBelajar>` dengan `delay(1000)` dan aliran `Flow` status berurutan via `emit()`. |
-| Runner Konsol | [`runner/Main.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/runner/Main.kt) | Eksekutor `runBlocking` untuk memanggil `ambil(1)` dan mengoleksi `pantau(1)`. |
-
-### Pembagian Tugas Checkpoint 2
-Urutan pengerjaan: **Marcel (Model) → Nadia (Data Source) → Ripaldy (Runner) → Ray (README)**.
-
-| Urutan | Nama | NIM | Fokus | Tugas Checkpoint 2 |
-|:---:|:---|:---:|:---|:---|
-| 1 | Marcel Kevin Togap Siagian | 123140054 | Model | Menyiapkan `SesiBelajar`, `MataKuliah`, dan `StatusSesiBelajar`, termasuk tipe nullable dan extension function model. |
-| 2 | Nadia Anatashiva | 123140060 | Data Source | Menyiapkan kontrak `Sumber<T>` dan `SumberSesiBelajarDummy` dengan fungsi `suspend`, `delay`, serta Flow perubahan status. |
-| 3 | Ripaldy Saputra Lumbantoruan | 123140179 | Runner | Menyiapkan `runner/Main.kt` untuk menjalankan pengambilan sesi dan mencetak perubahan status dari Flow. |
-| 4 | Ray Regan Sitepu | 123140047 | Dokumentasi README | Menulis rangkuman Checkpoint 2, memasukkan log keluaran konsol hasil eksekusi runner, serta mencantumkan tabel pembagian tugas. |
 
 ---
 
@@ -146,21 +73,7 @@ Urutan pengerjaan: **Ray (Dataset & Layar Daftar) → Ripaldy (Komponen Kartu) �
 
 ## Galeri Tangkapan Layar (Screenshots)
 
-### 1. Checkpoint 1 — Tampilan Awal Aplikasi (Android & Desktop)
-
-| Target Android | Target Desktop (JVM) |
-|:---:|:---:|
-| <img src="./screenshoot/screenshot-android.jpeg" width="260" alt="Android View Checkpoint 1" /> | <img src="./screenshoot/screenshot-desktop.png" width="360" alt="Desktop View Checkpoint 1" /> |
-| *Tampilan awal template aplikasi pada Android* | *Tampilan awal template aplikasi pada Desktop (JVM)* |
-
-### 2. Checkpoint 2 — Bukti Eksekusi Runner Terminal
-
-| Terminal Eksekusi Runner (Gradle hotRunJvm) |
-|:---:|
-| <img src="./screenshoot/screenshot-terminal-checkpoint2.jpeg" width="520" alt="Bukti eksekusi runner Checkpoint 2" /> |
-| *Tangkapan layar eksekusi runner konsol Coroutines & Flow memverifikasi perubahan status sesi belajar* |
-
-### 3. Checkpoint 3 — Layar Sesi Belajar & Fitur Interaktif
+### Layar Sesi Belajar & Fitur Interaktif (Checkpoint 3)
 
 | Layar Utama (Android) | Layar Utama (Desktop JVM) |
 |:---:|:---:|
@@ -208,10 +121,4 @@ Proyek dilengkapi dengan 8 kasus pengujian unit JVM di modul shared untuk memast
 
 # Menjalankan verifikasi lengkap (unit test, linting, dan build check seluruh modul)
 ./gradlew check
-```
-
-### 4. Menjalankan Runner Konsol (Checkpoint 2)
-Untuk memverifikasi simulasi pengambilan data asinkron dan aliran `Flow` pada Checkpoint 2:
-```bash
-./gradlew :shared:hotRunJvm "-PmainClass=com.example.myfirstkmpapp.runner.MainKt"
 ```
