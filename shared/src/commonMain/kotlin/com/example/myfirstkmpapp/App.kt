@@ -2,7 +2,6 @@ package com.example.myfirstkmpapp
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -45,6 +43,9 @@ import androidx.navigation.toRoute
 import com.example.myfirstkmpapp.ui.FormSesiScreen
 import com.example.myfirstkmpapp.ui.FormSesiViewModel
 import com.example.myfirstkmpapp.ui.LayarSesiBelajar
+import com.example.myfirstkmpapp.ui.asisten.LayarAsisten
+import com.example.myfirstkmpapp.ui.profil.LayarProfil
+import com.example.myfirstkmpapp.ui.detail.LayarDetailSesi
 import com.example.myfirstkmpapp.ui.navigasi.RuteAsisten
 import com.example.myfirstkmpapp.ui.navigasi.RuteBeranda
 import com.example.myfirstkmpapp.ui.navigasi.RuteDetail
@@ -94,18 +95,16 @@ fun App() {
             ) {
                 composable<RuteBeranda> {
                     LayarSesiBelajar(
-                        onBuatSesi = {
-                            formViewModel.resetForm()
+                        onTambahSesi = {
                             navController.navigate(RuteForm)
-                        }
+                        },
+                        onPilihSesi = { navController.navigate(RuteDetail(it)) },
                     )
                 }
                 composable<RuteDetail> { entry ->
                     val rute = entry.toRoute<RuteDetail>()
-                    // Placeholder sementara sebelum LayarDetailSesi lengkap digabung.
-                    PlaceholderNavigasiScreen(
-                        judul = "Detail Sesi #${rute.id}",
-                        keterangan = "Menunggu integrasi DetailSesiViewModel & LayarDetailSesi.",
+                    LayarDetailSesi(
+                        id = rute.id,
                         onKembali = { navController.popBackStack() }
                     )
                 }
@@ -117,48 +116,10 @@ fun App() {
                     )
                 }
                 composable<RuteAsisten> {
-                    // Placeholder sementara sebelum LayarAsisten lengkap digabung.
-                    PlaceholderNavigasiScreen(
-                        judul = "Asisten AI Sesi Belajar",
-                        keterangan = "Menunggu integrasi LayarAsisten & fitur saran AI."
-                    )
+                    LayarAsisten()
                 }
                 composable<RuteProfil> {
-                    // Placeholder sementara sebelum LayarProfil lengkap digabung.
-                    PlaceholderNavigasiScreen(
-                        judul = "Profil Kelompok 15",
-                        keterangan = "Menunggu integrasi LayarProfil lengkap & informasi kelompok."
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PlaceholderNavigasiScreen(
-    judul: String,
-    keterangan: String,
-    onKembali: (() -> Unit)? = null,
-) {
-    Box(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-        ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(judul, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text(keterangan, style = MaterialTheme.typography.bodyMedium)
-                if (onKembali != null) {
-                    OutlinedButton(onClick = onKembali) {
-                        Text("← Kembali")
-                    }
+                    LayarProfil()
                 }
             }
         }

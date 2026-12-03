@@ -50,8 +50,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun FormSesiScreen(
     viewModel: FormSesiViewModel = viewModel { FormSesiViewModel() },
-    onKembali: () -> Unit = {},
-    onSelesai: () -> Unit = {}
+    onKembali: () -> Unit,
+    onSelesai: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsState()
 
