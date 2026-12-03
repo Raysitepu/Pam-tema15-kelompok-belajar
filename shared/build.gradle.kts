@@ -49,6 +49,8 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
         }
         commonMain.dependencies {
+            implementation(libs.navigation.compose)
+            implementation(libs.compose.materialIconsCore)
             implementation(libs.kotlinx.coroutinesCore)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.ktor.client.core)
@@ -74,6 +76,9 @@ kotlin {
             implementation(libs.kotlin.test)
         }
         jvmTest.dependencies {
+            implementation("org.jetbrains.compose.ui:ui-test-junit4:1.11.1")
+            implementation(compose.desktop.currentOs)
+            implementation(libs.kotlinx.coroutinesSwing)
             implementation(libs.kotlin.testJunit)
             implementation(libs.kotlinx.coroutinesTest)
             implementation(libs.ktor.client.mock)
