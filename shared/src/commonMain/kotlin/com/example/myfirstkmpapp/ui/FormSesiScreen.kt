@@ -110,6 +110,27 @@ fun FormSesiScreen(
                     )
                 }
 
+                if (state.drafTersimpan) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = "Draf tersimpan otomatis",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        TextButton(
+                            onClick = viewModel::hapusDraf,
+                            enabled = !state.sedangMenyimpan,
+                        ) {
+                            Text("Hapus draf")
+                        }
+                    }
+                }
+
                 // Pesan Error jika ada
                 state.pesanError?.let { error ->
                     Card(

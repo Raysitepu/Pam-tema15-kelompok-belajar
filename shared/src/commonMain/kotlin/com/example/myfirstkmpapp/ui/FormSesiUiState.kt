@@ -20,7 +20,8 @@ data class FormSesiUiState(
     val tempatAtauLink: String = "Lab Komputer 3",
     val sedangMenyimpan: Boolean = false,
     val pesanError: String? = null,
-    val pesanSukses: String? = null
+    val pesanSukses: String? = null,
+    val drafTersimpan: Boolean = false,
 ) {
     val mataKuliahTerpilih: MataKuliah?
         get() = daftarMataKuliah.getOrNull(indeksMataKuliah)
