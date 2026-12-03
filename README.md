@@ -287,3 +287,36 @@ Setelah menyimpan sesi **Diskusi MVVM dan Unit Test** (27 Oktober 2026, 16.00, L
 | Marcel Kevin Togap Siagian | 123140054 | Fondasi model sesi/mata kuliah/status, interaktivitas detail sesi, dan koordinasi integrasi kelompok. |
 
 Tabel mencatat bagian Ray untuk Checkpoint 4 serta komponen pendukung anggota lain yang sudah ada dalam proyek. Riwayat kontribusi Checkpoint 1–3 tetap dicatat pada bagian masing-masing di atas.
+
+---
+
+## Dokumentasi Checkpoint 7: Penyimpanan Lokal & Offline-First (SQLDelight)
+
+Checkpoint 7 menerapkan arsitektur **Single Source of Truth (SSOT)** berbasis **SQLDelight** agar daftar sesi dan draf pengisian form tetap bertahan setelah aplikasi ditutup maupun saat perangkat dalam mode offline / mode pesawat.
+
+### Arsitektur Single Source of Truth (SSOT)
+
+1. **Database Lokal sebagai Sumber Kebenaran Tunggal**:
+   - [`SesiBelajar.sq`](shared/src/commonMain/sqldelight/com/example/myfirstkmpapp/data/local/db/SesiBelajar.sq) menyimpan cache daftar sesi belajar; [`DrafSesi.sq`](shared/src/commonMain/sqldelight/com/example/myfirstkmpapp/data/local/db/DrafSesi.sq) menyimpan satu draf aktif form (`id = 1`).
+   - [`DriverFactory`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/local/DriverFactory.kt) menyediakan driver SQLite lintas platform: `AndroidSqliteDriver` (`androidMain`), `NativeSqliteDriver` (`iosMain`), dan `JdbcSqliteDriver` berkas `kelompok_belajar.db` (`jvmMain`).
+   - [`SumberSesiOffline.pantauSemua()`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/local/SumberSesiOffline.kt) mengalirkan data langsung dari SQLite memakai `.asFlow().mapToList()`, sedangkan `segarkan()` mengambil data API **lebih dulu** lalu melakukan `transaction { hapusSemua(); simpan(...) }` sehingga cache lama tidak pernah terhapus jika server gagal.
+2. **Auto-Save Draf Form (`debounce(500)`)**:
+   - [`PenyimpanDrafSql`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/data/local/PenyimpanDraf.kt) membungkus `DrafSesiQueries` (`ambil`, `simpan`, `hapus`).
+   - [`FormSesiViewModel`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/FormSesiViewModel.kt) memuat draf tersimpan saat form dibuka, menyimpan otomatis perubahan ketikan setelah jeda `debounce(500)`, mempertahankan draf saat gagal simpan, dan menghapus draf ketika simpan berhasil atau tombol **Hapus draf** ditekan di [`FormSesiScreen`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/FormSesiScreen.kt).
+
+### Verifikasi Unit Test SQLite In-Memory
+
+Pengujian dijalankan melalui `./gradlew :shared:jvmTest :androidApp:compileDebugKotlin :desktopApp:compileKotlin --console=plain`:
+- [`DriverFactoryTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/DriverFactoryTest.kt) (2 test): skema upsert/cari/hapus & persistensi berkas SQLite antar buka-ulang driver.
+- [`PenyimpanDrafTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/PenyimpanDrafTest.kt) (3 test): `PenyimpanDrafSql` in-memory, `debounce(500)`, pertahankan draf saat gagal, hapus draf saat sukses/reset.
+- [`SumberSesiOfflineTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/SumberSesiOfflineTest.kt) (2 test): `segarkan()` atomik, cache lama utuh saat API error, `kirim()`, dan `DaftarSesiViewModel` menampilkan banner offline bersama cache lokal.
+- Total hasil `:shared:jvmTest`: **36 test lulus, 0 gagal, 0 dilewati**.
+
+### Uji Skenario Restart Aplikasi dalam Mode Offline (Desktop JVM)
+
+Simulasi dua proses terpisah: sesi pertama menyinkronkan 3 data sesi ke berkas SQLite lokal dan menyimpan draf form; sesi kedua dimulai ulang dalam kondisi server mati (`ConnectException: Connection refused`):
+
+| Daftar Sesi + Banner Offline | Form Memulihkan Draf Tersimpan |
+|:---:|:---:|
+| <img src="./screenshoot/screenshot-checkpoint7-offline.png" width="380" alt="Daftar sesi tetap muncul dari SQLite bersama banner Mode offline dan tombol Coba lagi" /> | <img src="./screenshoot/screenshot-checkpoint7-draf.png" width="380" alt="Form menampilkan teks Draf tersimpan otomatis dan isi draf yang dipulihkan setelah restart" /> |
+| 3 sesi dari cache SQLite tetap tampil di layar disertai banner `"Mode offline: tidak dapat terhubung ke server. Data tersimpan lokal tetap ditampilkan."` dan tombol **Coba lagi**. | Saat membuka form setelah restart offline, input **Diskusi Offline Mode Pesawat** otomatis terpulihkan dengan indikator **Draf tersimpan otomatis** dan tombol **Hapus draf**. |
