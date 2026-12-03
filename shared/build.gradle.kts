@@ -1,6 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
+    alias(libs.plugins.sqldelight)
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
@@ -44,11 +45,14 @@ kotlin {
     
     sourceSets {
         androidMain.dependencies {
+            implementation(libs.sqldelight.android)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
             implementation(libs.ktor.client.okhttp)
         }
         commonMain.dependencies {
+            implementation(libs.sqldelight.runtime)
+            implementation(libs.sqldelight.coroutines)
             implementation(libs.kotlinx.coroutinesCore)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.ktor.client.core)
@@ -65,9 +69,11 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
         }
         jvmMain.dependencies {
+            implementation(libs.sqldelight.jvm)
             implementation(libs.ktor.client.cio)
         }
         iosMain.dependencies {
+            implementation(libs.sqldelight.native)
             implementation(libs.ktor.client.darwin)
         }
         commonTest.dependencies {
@@ -83,4 +89,12 @@ kotlin {
 
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
+}
+
+sqldelight {
+    databases {
+        create("KelompokBelajarDatabase") {
+            packageName.set("com.example.myfirstkmpapp.data.local.db")
+        }
+    }
 }
