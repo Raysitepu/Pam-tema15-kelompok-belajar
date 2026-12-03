@@ -3,6 +3,7 @@ package com.example.myfirstkmpapp.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myfirstkmpapp.data.PenyimpananSesiBelajar
+import com.example.myfirstkmpapp.data.Sumber
 import com.example.myfirstkmpapp.model.SesiBelajar
 import com.example.myfirstkmpapp.model.StatusSesiBelajar
 import kotlinx.coroutines.CancellationException
@@ -18,7 +19,11 @@ import kotlinx.coroutines.launch
  * Fungsi suspend dapat diganti pada pengujian untuk mengontrol hasil penyimpanan.
  */
 class FormSesiViewModel(
-    private val simpanSesi: suspend (SesiBelajar) -> Unit = { PenyimpananSesiBelajar.tambah(it) }
+    sumber: Sumber<SesiBelajar>? = null,
+    private val simpanSesi: suspend (SesiBelajar) -> Unit = {
+        if (sumber != null) sumber.kirim(it) else PenyimpananSesiBelajar.tambah(it)
+        Unit
+    },
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FormSesiUiState())

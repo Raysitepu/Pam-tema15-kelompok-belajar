@@ -33,12 +33,22 @@ import androidx.compose.ui.graphics.Color
 import com.example.myfirstkmpapp.ui.LayarSesiBelajar
 import com.example.myfirstkmpapp.ui.FormSesiScreen
 import com.example.myfirstkmpapp.ui.FormSesiViewModel
+import com.example.myfirstkmpapp.ui.DaftarSesiViewModel
+import com.example.myfirstkmpapp.data.remote.BASE_URL_DEFAULT
+import com.example.myfirstkmpapp.data.remote.SesiApi
+import com.example.myfirstkmpapp.data.remote.SumberSesiJaringan
+import com.example.myfirstkmpapp.data.remote.buatClient
+import androidx.compose.runtime.DisposableEffect
 
 @Composable
 @Preview
-fun App() {
+fun App(baseUrl: String = BASE_URL_DEFAULT) {
     var tampilForm by rememberSaveable { mutableStateOf(false) }
-    val formViewModel = viewModel { FormSesiViewModel() }
+    val client = remember { buatClient() }
+    DisposableEffect(client) { onDispose { client.close() } }
+    val sumber = remember(client, baseUrl) { SumberSesiJaringan(SesiApi(client, baseUrl)) }
+    val formViewModel = viewModel(key = "form-$baseUrl") { FormSesiViewModel(sumber) }
+    val daftarViewModel = viewModel(key = "daftar-$baseUrl") { DaftarSesiViewModel(sumber) }
     MaterialTheme(
         colorScheme = lightColorScheme(
             primary = Color(0xFF5145B8),
@@ -52,10 +62,10 @@ fun App() {
             FormSesiScreen(
                 viewModel = formViewModel,
                 onKembali = { tampilForm = false },
-                onSelesai = { tampilForm = false }
+                onSelesai = { daftarViewModel.muatUlang(); tampilForm = false }
             )
         } else {
-            LayarSesiBelajar(onBuatSesi = {
+            LayarSesiBelajar(viewModel = daftarViewModel, onBuatSesi = {
                 formViewModel.resetForm()
                 tampilForm = true
             })
