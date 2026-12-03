@@ -1,5 +1,6 @@
 package com.example.myfirstkmpapp
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,37 +9,65 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.material3.Button
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.ui.graphics.Color
-import com.example.myfirstkmpapp.ui.LayarSesiBelajar
+import com.example.myfirstkmpapp.data.local.DriverFactory
+import com.example.myfirstkmpapp.data.local.SumberDaftarSesi
+import com.example.myfirstkmpapp.data.local.SumberDaftarSesiDummy
+import com.example.myfirstkmpapp.data.local.SumberSesiOffline
+import com.example.myfirstkmpapp.data.local.db.KelompokBelajarDatabase
+import com.example.myfirstkmpapp.data.remote.SesiApi
+import com.example.myfirstkmpapp.data.remote.buatClient
+import com.example.myfirstkmpapp.ui.DaftarSesiViewModel
 import com.example.myfirstkmpapp.ui.FormSesiScreen
 import com.example.myfirstkmpapp.ui.FormSesiViewModel
+import com.example.myfirstkmpapp.ui.LayarSesiBelajar
 
 @Composable
 @Preview
-fun App() {
+fun App(driverFactory: DriverFactory? = null) {
+    val driver = remember(driverFactory) { driverFactory?.buatDriver() }
+    val httpClient = remember(driverFactory) { if (driverFactory != null) buatClient() else null }
+    val sumberDaftar: SumberDaftarSesi = remember(driver, httpClient) {
+        if (driver != null && httpClient != null) {
+            val database = KelompokBelajarDatabase(driver)
+            SumberSesiOffline(db = database, api = SesiApi(httpClient))
+        } else {
+            SumberDaftarSesiDummy()
+        }
+    }
+
+    DisposableEffect(driver, httpClient) {
+        onDispose {
+            httpClient?.close()
+            driver?.close()
+        }
+    }
+
     var tampilForm by rememberSaveable { mutableStateOf(false) }
     val formViewModel = viewModel { FormSesiViewModel() }
+    val daftarViewModel = viewModel { DaftarSesiViewModel(sumberDaftar) }
+
     MaterialTheme(
         colorScheme = lightColorScheme(
             primary = Color(0xFF5145B8),
@@ -55,10 +84,13 @@ fun App() {
                 onSelesai = { tampilForm = false }
             )
         } else {
-            LayarSesiBelajar(onBuatSesi = {
-                formViewModel.resetForm()
-                tampilForm = true
-            })
+            LayarSesiBelajar(
+                onBuatSesi = {
+                    formViewModel.resetForm()
+                    tampilForm = true
+                },
+                viewModel = daftarViewModel,
+            )
         }
     }
 }
@@ -74,9 +106,6 @@ fun SesiBelajarSection() {
     }
 }
 
-/**
- * Header aplikasi yang menampilkan judul tema, deskripsi, dan info platform aktif via expect/actual.
- */
 @Composable
 fun AppHeader(modifier: Modifier = Modifier) {
     Card(
@@ -135,4 +164,3 @@ fun AppHeader(modifier: Modifier = Modifier) {
         }
     }
 }
-
