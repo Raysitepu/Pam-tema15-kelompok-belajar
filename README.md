@@ -287,3 +287,79 @@ Setelah menyimpan sesi **Diskusi MVVM dan Unit Test** (27 Oktober 2026, 16.00, L
 | Marcel Kevin Togap Siagian | 123140054 | Fondasi model sesi/mata kuliah/status, interaktivitas detail sesi, dan koordinasi integrasi kelompok. |
 
 Tabel mencatat bagian Ray untuk Checkpoint 4 serta komponen pendukung anggota lain yang sudah ada dalam proyek. Riwayat kontribusi Checkpoint 1–3 tetap dicatat pada bagian masing-masing di atas.
+
+
+---
+
+## Checkpoint 5 — Navigasi Antar Layar & Back Stack
+
+Aplikasi diperluas menjadi **lima layar** yang dihubungkan melalui `NavHost` dengan rute bertipe (`@Serializable`) serta `NavigationBar` tiga tab utama.
+
+### Peta Navigasi 5 Layar
+
+```mermaid
+flowchart LR
+    Beranda["RuteBeranda (Tab Beranda)"]
+    Asisten["RuteAsisten (Tab Asisten)"]
+    Profil["RuteProfil (Tab Profil)"]
+    Detail["RuteDetail(id: Int)"]
+    Form["RuteForm (Form Tambah Sesi)"]
+
+    Beranda <-->|pindahTab| Asisten
+    Beranda <-->|pindahTab| Profil
+    Asisten <-->|pindahTab| Profil
+    Beranda -->|klik kartu sesi| Detail
+    Detail -->|onKembali / popBackStack| Beranda
+    Beranda -->|FAB Buat Sesi| Form
+    Form -->|onKembali / onSelesai| Beranda
+```
+
+### Ringkasan Implementasi
+
+| Bagian | Berkas | Perilaku |
+|:---|:---|:---|
+| Rute bertipe & helper tab | [`RuteNavigasi.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/navigasi/RuteNavigasi.kt) | Mendefinisikan `RuteBeranda`, `RuteDetail(val id: Int)`, `RuteForm`, `RuteAsisten`, dan `RuteProfil`. Helper `pindahTab()` memakai `popUpTo` + `saveState` + `launchSingleTop` + `restoreState` agar perpindahan tab tidak menumpuk back stack. |
+| Layar Detail & ViewModel | [`DetailSesiUiState.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/detail/DetailSesiUiState.kt), [`DetailSesiViewModel.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/detail/DetailSesiViewModel.kt), [`LayarDetailSesi.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/detail/LayarDetailSesi.kt) | Menggantikan dialog detail lama menjadi layar penuh yang hanya menerima `id: Int`, menampilkan state `Memuat`, `Berhasil`, atau `TidakDitemukan`, serta tombol kembali di `TopAppBar`. |
+| Tab baru & callback | [`LayarSesiBelajar.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/LayarSesiBelajar.kt), [`FormSesiScreen.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/FormSesiScreen.kt), [`LayarAsisten.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/asisten/LayarAsisten.kt), [`LayarProfil.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ui/profil/LayarProfil.kt) | Menyesuaikan callback `onPilihSesi(id)` dan `onTambahSesi`, menyediakan kerangka tab Asisten AI untuk Checkpoint 9, serta tab Profil Kelompok dengan daftar anggota Tema 15. |
+| Integrasi `NavHost` | [`App.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/App.kt) | Menghubungkan kelima layar dalam `Scaffold` + `NavHost` dengan `NavigationBar` yang otomatis tampil pada 3 tab utama (`apakahTabUtama()`) dan tersembunyi di layar `Detail` serta `Form`. |
+
+### Pengujian Back Stack & Unit Test
+
+Verifikasi manual pada aplikasi Desktop mengonfirmasi:
+1. Perpindahan antar tab **Beranda**, **Asisten**, dan **Profil** menggunakan `pindahTab()` tidak menumpuk back stack.
+2. Membuka **Detail Sesi** atau **Form Tambah Sesi** menyembunyikan `NavigationBar` secara otomatis dan tombol kembali mengembalikan layar ke Beranda.
+3. State input pada `FormSesiViewModel` tetap terjaga ketika pengguna mengetik sebagian formulir, berpindah tab, lalu kembali ke layar form.
+
+| Kumpulan pengujian baru (Checkpoint 5) | Lokasi | Cakupan |
+|:---|:---|:---|
+| Unit test rute navigasi | [`RuteNavigasiTest.kt`](shared/src/commonTest/kotlin/com/example/myfirstkmpapp/RuteNavigasiTest.kt) | Validasi 3 tab utama serta serialisasi rute bertipe termasuk `RuteDetail(id)`. |
+| 4 test `DetailSesiViewModel` | [`DetailSesiViewModelTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/DetailSesiViewModelTest.kt) | State awal `Memuat`, ID valid menghasilkan `Berhasil`, ID tidak dikenal menghasilkan `TidakDitemukan`, serta pembaruan reaktif saat sesi baru ditambahkan ke `PenyimpananSesiBelajar`. |
+
+Verifikasi perintah Gradle:
+
+```powershell
+.\gradlew.bat :shared:jvmTest :desktopApp:compileKotlin --no-daemon
+```
+
+Seluruh pengujian Checkpoint 1–5 lulus (`BUILD SUCCESSFUL`, 0 gagal, 0 error).
+
+### Tangkapan Layar Checkpoint 5 (5 Layar)
+
+| Tab Beranda (Daftar Sesi) | Layar Detail Sesi |
+|:---:|:---:|
+| <img src="./screenshoot/screenshot-checkpoint5-beranda.png" width="390" alt="Tab Beranda dengan NavigationBar tiga tab utama" /> | <img src="./screenshoot/screenshot-checkpoint5-detail.png" width="390" alt="Layar Detail Sesi penuh dengan TopAppBar dan tanpa NavigationBar" /> |
+| **Form Tambah Sesi** | **Tab Asisten AI** |
+| <img src="./screenshoot/screenshot-checkpoint5-form.png" width="390" alt="Form Tambah Sesi penuh tanpa NavigationBar" /> | <img src="./screenshoot/screenshot-checkpoint5-asisten.png" width="390" alt="Tab Asisten AI siap dikembangkan pada Checkpoint 9" /> |
+
+| Tab Profil Kelompok |
+|:---:|
+| <img src="./screenshoot/screenshot-checkpoint5-profil.png" width="420" alt="Tab Profil Kelompok menampilkan daftar anggota Tema 15" /> |
+
+### Pembagian Kerja Checkpoint 5
+
+| Nama | NIM | Tanggung jawab |
+|:---|:---:|:---|
+| Marcel Kevin Togap Siagian | 123140054 | Konfigurasi `navigation-compose` & `kotlinx-serialization`, definisi rute bertipe `RuteNavigasi.kt`, helper `pindahTab`, serta fondasi `Scaffold` + `NavigationBar` + `NavHost` di `App.kt`. |
+| Nadia Anatashiva | 123140060 | Implementasi `DetailSesiUiState`, `DetailSesiViewModel`, dan layar penuh `LayarDetailSesi`. |
+| Ray Regan Sitepu | 123140047 | Penyesuaian callback `LayarSesiBelajar` & `FormSesiScreen`, pembuatan `LayarAsisten` & `LayarProfil`, serta penyambungan rute akhir di `App.kt`. |
+| Ripaldy Saputra Lumbantoruan | 123140179 | Penulisan `DetailSesiViewModelTest`, pengujian manual alur back stack, diagram peta navigasi 5 layar, 5 tangkapan layar, dan dokumentasi `README.md` Checkpoint 5. |
