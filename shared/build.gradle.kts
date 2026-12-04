@@ -1,6 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
+    alias(libs.plugins.kover)
     alias(libs.plugins.sqldelight)
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
@@ -51,6 +52,9 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
         }
         commonMain.dependencies {
+            implementation(libs.koin.core)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
             implementation(libs.navigation.compose)
             implementation(libs.compose.materialIconsCore)
             implementation(libs.sqldelight.runtime)
@@ -80,6 +84,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.koin.test)
         }
         jvmTest.dependencies {
             implementation("org.jetbrains.compose.ui:ui-test-junit4:1.11.1")
@@ -109,6 +114,28 @@ sqldelight {
     databases {
         create("KelompokBelajarDatabase") {
             packageName.set("com.example.myfirstkmpapp.data.local.db")
+        }
+    }
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                classes(
+                    "com.example.myfirstkmpapp.data.local.db.*",
+                    "*ComposableSingletons*",
+                    "*BuildConfig*",
+                )
+                packages(
+                    "*.generated.resources",
+                )
+            }
+        }
+        verify {
+            rule {
+                minBound(60)
+            }
         }
     }
 }

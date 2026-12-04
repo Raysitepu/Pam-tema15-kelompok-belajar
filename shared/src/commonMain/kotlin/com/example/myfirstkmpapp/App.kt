@@ -35,22 +35,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.example.myfirstkmpapp.ai.buatAsistenSesi
 import com.example.myfirstkmpapp.data.local.DriverFactory
-import com.example.myfirstkmpapp.data.local.PenyimpanDrafSql
-import com.example.myfirstkmpapp.data.local.SumberDaftarSesi
-import com.example.myfirstkmpapp.data.local.SumberDaftarSesiDummy
-import com.example.myfirstkmpapp.data.local.SumberSesiOffline
-import com.example.myfirstkmpapp.data.local.db.KelompokBelajarDatabase
-import com.example.myfirstkmpapp.data.remote.SesiApi
-import com.example.myfirstkmpapp.data.remote.buatClient
+import com.example.myfirstkmpapp.di.daftarModulAplikasi
+import com.example.myfirstkmpapp.di.tutupSumberDayaDi
 import com.example.myfirstkmpapp.platform.Pemberitahu
 import com.example.myfirstkmpapp.platform.PemberitahuBelumTerpasang
 import com.example.myfirstkmpapp.ui.DaftarSesiViewModel
@@ -70,6 +63,12 @@ import com.example.myfirstkmpapp.ui.navigasi.TAB_UTAMA
 import com.example.myfirstkmpapp.ui.navigasi.apakahTabUtama
 import com.example.myfirstkmpapp.ui.navigasi.pindahTab
 import com.example.myfirstkmpapp.ui.profil.LayarProfil
+import org.koin.compose.KoinApplication
+import org.koin.compose.getKoin
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.module.Module
+import org.koin.core.parameter.parametersOf
 
 @Composable
 @Preview
@@ -77,35 +76,37 @@ fun App(
     kunciGemini: String = "",
     pemberitahu: Pemberitahu = PemberitahuBelumTerpasang,
     driverFactory: DriverFactory? = null,
+    modulTambahan: List<Module> = emptyList(),
 ) {
-    val driver = remember(driverFactory) { driverFactory?.buatDriver() }
-    val database = remember(driver) { driver?.let { KelompokBelajarDatabase(it) } }
-    val httpClient = remember(driverFactory) { if (driverFactory != null) buatClient() else null }
-    val sumberDaftar: SumberDaftarSesi = remember(database, httpClient) {
-        if (database != null && httpClient != null) {
-            SumberSesiOffline(db = database, api = SesiApi(httpClient))
-        } else {
-            SumberDaftarSesiDummy()
-        }
+    KoinApplication(application = {
+        allowOverride(true)
+        modules(
+            daftarModulAplikasi(
+                kunciGemini = kunciGemini,
+                pemberitahu = pemberitahu,
+                driverFactory = driverFactory,
+                modulTambahan = modulTambahan,
+            )
+        )
+    }) {
+        AppKonten()
     }
-    val penyimpanDraf = remember(database) {
-        database?.let { PenyimpanDrafSql(it.drafSesiQueries) }
-    }
+}
 
-    DisposableEffect(driver, httpClient) {
-        onDispose {
-            httpClient?.close()
-            driver?.close()
-        }
+@Composable
+private fun AppKonten() {
+    val koin = getKoin()
+    DisposableEffect(koin) {
+        onDispose { tutupSumberDayaDi(koin) }
     }
 
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val formViewModel = viewModel { FormSesiViewModel(penyimpanDraf = penyimpanDraf) }
-    val daftarViewModel = viewModel { DaftarSesiViewModel(sumberDaftar) }
-    val asistenViewModel = viewModel(key = kunciGemini) {
-        AsistenViewModel(asisten = buatAsistenSesi(kunciGemini))
-    }
+    val pemberitahu: Pemberitahu = koinInject()
+    val formViewModel: FormSesiViewModel = koinViewModel()
+    val daftarViewModel: DaftarSesiViewModel = koinViewModel()
+    val asistenViewModel: AsistenViewModel = koinViewModel()
+
     MaterialTheme(
         colorScheme = lightColorScheme(
             primary = Color(0xFF5145B8),
@@ -149,16 +150,14 @@ fun App(
                 }
                 composable<RuteDetail> { entry ->
                     val rute = entry.toRoute<RuteDetail>()
+                    val detailViewModel: DetailSesiViewModel = koinViewModel(
+                        key = "detail-${rute.id}"
+                    ) { parametersOf(rute.id) }
                     LayarDetailSesi(
                         id = rute.id,
                         pemberitahu = pemberitahu,
                         onKembali = { navController.popBackStack() },
-                        viewModel = viewModel(key = "detail-${rute.id}") {
-                            DetailSesiViewModel(
-                                id = rute.id,
-                                sumberDaftar = sumberDaftar.pantauSemua(),
-                            )
-                        },
+                        viewModel = detailViewModel,
                     )
                 }
                 composable<RuteForm> {
