@@ -60,5 +60,9 @@ Seluruh konstruksi dependensi data, jaringan, penyimpanan SQLDelight, AI, notifi
 - **Hasil `:shared:jvmTest`**: **110 total test** (**109 lulus**, 1 dilewati pada [`EvaluasiGeminiLiveTest.kt`](shared/src/jvmTest/kotlin/com/example/myfirstkmpapp/EvaluasiGeminiLiveTest.kt) yang hanya aktif dengan `-PrunGeminiEvaluation=true`, **0 gagal**).
 - **Hasil `:shared:koverVerify` (`minBound(60)`)**: **LULUS — 1647/2324 baris terliput (70.87%)**.
 
-### 4. Tangkapan Layar Verifikasi Emulator Android
-![Aplikasi berjalan dengan Koin DI di Android Emulator](screenshoot/screenshot-checkpoint10-android.png)
+### 4. Tangkapan Layar Verifikasi Platform
+
+| Platform | Tangkapan Layar | Keterangan |
+|:---|:---:|:---|
+| **Android Emulator** (`Pixel_API_36`) | <img src="./screenshoot/screenshot-checkpoint10-android.png" width="180" alt="Aplikasi berjalan dengan Koin DI di Android Emulator" /> | Beranda Koin DI (`modulPlatformAndroid`) + cache SQLDelight |
+| **Desktop JVM** (`:desktopApp:run`) | <img src="./screenshoot/screenshot-checkpoint10-desktop.png" width="220" alt="Aplikasi berjalan dengan Koin DI di Desktop JVM" /> | Beranda Koin DI (`modulPlatformDesktop`) + cache SQLDelight |
