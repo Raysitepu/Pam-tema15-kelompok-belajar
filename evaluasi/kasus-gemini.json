@@ -1,0 +1,12 @@
+[
+  {"id":1,"kategori":"normal PAM","catatan":"Belajar Navigation Compose dan NavHost untuk aplikasi Android.","kodeAcuan":"IF25-22017"},
+  {"id":2,"kategori":"normal PBO","catatan":"Diskusi inheritance, interface, dan polimorfisme Java.","kodeAcuan":"IF25-21011"},
+  {"id":3,"kategori":"normal Basis Data","catatan":"Latihan SQL JOIN dan normalisasi tabel ke 3NF.","kodeAcuan":"IF25-21012"},
+  {"id":4,"kategori":"normal Jaringan","catatan":"Latihan subnetting IPv4 dan routing jaringan komputer.","kodeAcuan":"IF25-22014"},
+  {"id":5,"kategori":"normal Struktur Data","catatan":"Membahas binary search tree, stack, dan queue.","kodeAcuan":"IF25-21013"},
+  {"id":6,"kategori":"normal Sistem Operasi","catatan":"Review penjadwalan proses CPU dan virtual memory sistem operasi.","kodeAcuan":"IF25-22015"},
+  {"id":7,"kategori":"typo","catatan":"Belajr ktlin corutine dan copmose buat aplikasi mobile.","kodeAcuan":"IF25-22017"},
+  {"id":8,"kategori":"jadwal implisit","catatan":"Habis magrib kita latihan SQL JOIN dan query Basis Data.","kodeAcuan":"IF25-21012","jamMinimal":18,"jamMaksimal":21},
+  {"id":9,"kategori":"jadwal eksplisit","catatan":"Diskusi TCP/IP Jaringan Komputer tanggal 10 Desember 2026 pukul 20.00 WIB (2026-12-10T20:00).","kodeAcuan":"IF25-22014","jadwalAcuan":"2026-12-10T20:00"},
+  {"id":10,"kategori":"di luar daftar","catatan":"Belajar teknik memasak rendang dan mengolah bumbu dapur.","kodeAcuan":null}
+]

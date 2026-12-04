@@ -17,3 +17,9 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+
+# Data SQLite lokal dan file jurnal runtime.
+kelompok_belajar.db
+kelompok_belajar.db-shm
+kelompok_belajar.db-wal
+kelompok_belajar.db-journal
