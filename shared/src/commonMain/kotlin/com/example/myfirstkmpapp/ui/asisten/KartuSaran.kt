@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.myfirstkmpapp.ai.DAFTAR_MATA_KULIAH
@@ -28,7 +29,7 @@ fun KartuSaran(
     }
 
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().testTag(AsistenTestTag.KARTU_SARAN),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
@@ -43,7 +44,8 @@ fun KartuSaran(
             ) {
                 Text(
                     text = "Saran AI (dapat diedit sebelum disimpan)",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        .testTag(AsistenTestTag.LABEL_SARAN_AI),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -74,14 +76,14 @@ fun KartuSaran(
             ) {
                 OutlinedButton(
                     onClick = onAbaikan,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).testTag(AsistenTestTag.ABAIKAN),
                     shape = RoundedCornerShape(12.dp),
                 ) {
                     Text("Abaikan")
                 }
                 Button(
                     onClick = onPakai,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).testTag(AsistenTestTag.PAKAI_DI_FORM),
                     shape = RoundedCornerShape(12.dp),
                 ) {
                     Text("Pakai di Form")

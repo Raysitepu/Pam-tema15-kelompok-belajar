@@ -11,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -122,7 +123,7 @@ fun LayarAsisten(
                 OutlinedTextField(
                     value = catatan,
                     onValueChange = { viewModel.ubahCatatan(it) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag(AsistenTestTag.CATATAN),
                     enabled = !sedangMemuat,
                     label = { Text("Catatan rencana belajar") },
                     placeholder = { Text("Contoh: Bahas Ktor & JSON buat persiapan presentasi besok malam") },
@@ -158,7 +159,7 @@ fun LayarAsisten(
                     Button(
                         onClick = { viewModel.mintaSaran() },
                         enabled = !sedangMemuat,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).testTag(AsistenTestTag.MINTA_SARAN),
                         shape = RoundedCornerShape(12.dp),
                     ) {
                         Text(if (sedangMemuat) "Meminta Saran..." else "Minta Saran AI")
@@ -201,7 +202,7 @@ fun LayarAsisten(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                CircularProgressIndicator()
+                                CircularProgressIndicator(modifier = Modifier.testTag(AsistenTestTag.MEMUAT))
                                 Text(
                                     text = "Menyusun saran sesi belajar...",
                                     style = MaterialTheme.typography.bodyMedium,
@@ -221,7 +222,7 @@ fun LayarAsisten(
 
                     is AsistenUiState.Gagal -> {
                         Card(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().testTag(AsistenTestTag.ERROR),
                             shape = RoundedCornerShape(18.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.errorContainer,
