@@ -33,10 +33,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+
+/** Penanda semantik stabil untuk UI test layar formulir sesi belajar. */
+object FormSesiTestTag {
+    const val KEMBALI = "form_kembali"
+    const val INDIKATOR_DRAF = "form_indikator_draf"
+    const val HAPUS_DRAF = "form_hapus_draf"
+    const val PESAN_ERROR = "form_pesan_error"
+    const val PESAN_SUKSES = "form_pesan_sukses"
+    const val JUDUL = "form_judul"
+    const val WAKTU_MULAI = "form_waktu_mulai"
+    const val CHIP_LURING = "form_chip_luring"
+    const val CHIP_DARING = "form_chip_daring"
+    const val TEMPAT_ATAU_LINK = "form_tempat_atau_link"
+    const val TOMBOL_BATAL = "form_tombol_batal"
+    const val TOMBOL_SIMPAN = "form_tombol_simpan"
+}
 
 /**
  * Layar Formulir Tambah Sesi Belajar (Layar ke-2 dari 5 Layar Wajib Bank Proyek).
@@ -78,7 +95,11 @@ fun FormSesiScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    TextButton(onClick = onKembali, enabled = !state.sedangMengirim) {
+                    TextButton(
+                        onClick = onKembali,
+                        enabled = !state.sedangMengirim,
+                        modifier = Modifier.testTag(FormSesiTestTag.KEMBALI),
+                    ) {
                         Text("← Kembali ke Daftar", fontWeight = FontWeight.SemiBold)
                     }
                     Surface(
@@ -121,10 +142,12 @@ fun FormSesiScreen(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Medium,
+                            modifier = Modifier.testTag(FormSesiTestTag.INDIKATOR_DRAF),
                         )
                         TextButton(
                             onClick = viewModel::hapusDraf,
                             enabled = !state.sedangMenyimpan,
+                            modifier = Modifier.testTag(FormSesiTestTag.HAPUS_DRAF),
                         ) {
                             Text("Hapus draf")
                         }
@@ -136,7 +159,7 @@ fun FormSesiScreen(
                     Card(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
                         shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().testTag(FormSesiTestTag.PESAN_ERROR)
                     ) {
                         Text(
                             text = error,
@@ -152,7 +175,7 @@ fun FormSesiScreen(
                     Card(
                         colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
                         shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().testTag(FormSesiTestTag.PESAN_SUKSES)
                     ) {
                         Text(
                             text = sukses,
@@ -172,7 +195,7 @@ fun FormSesiScreen(
                         enabled = !state.sedangMengirim,
                         onValueChange = viewModel::ubahJudul,
                         placeholder = "Contoh: Pembahasan ViewModel dan StateFlow",
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().testTag(FormSesiTestTag.JUDUL)
                     )
                     Text(
                         "${state.judul.length} dari 60 karakter",
@@ -233,7 +256,7 @@ fun FormSesiScreen(
                     enabled = !state.sedangMengirim,
                     onValueChange = viewModel::ubahWaktuMulai,
                     placeholder = "2026-10-25T14:00",
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().testTag(FormSesiTestTag.WAKTU_MULAI)
                 )
 
                 // Field 4: Moda Pertemuan (Daring vs Tatap Muka)
@@ -248,13 +271,15 @@ fun FormSesiScreen(
                             selected = !state.isOnline,
                             enabled = !state.sedangMengirim,
                             onClick = { viewModel.ubahIsOnline(false) },
-                            label = { Text("Tatap Muka (Luring)") }
+                            label = { Text("Tatap Muka (Luring)") },
+                            modifier = Modifier.testTag(FormSesiTestTag.CHIP_LURING),
                         )
                         FilterChip(
                             selected = state.isOnline,
                             enabled = !state.sedangMengirim,
                             onClick = { viewModel.ubahIsOnline(true) },
-                            label = { Text("Daring (Online)") }
+                            label = { Text("Daring (Online)") },
+                            modifier = Modifier.testTag(FormSesiTestTag.CHIP_DARING),
                         )
                     }
                 }
@@ -266,7 +291,7 @@ fun FormSesiScreen(
                     enabled = !state.sedangMengirim,
                     onValueChange = viewModel::ubahTempatAtauLink,
                     placeholder = if (state.isOnline) "https://meet.google.com/..." else "Lab Komputer 3 / Ruang Diskusi",
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().testTag(FormSesiTestTag.TEMPAT_ATAU_LINK)
                 )
 
                 // Pratinjau Cepat Ringkasan
@@ -312,7 +337,7 @@ fun FormSesiScreen(
                     OutlinedButton(
                         onClick = onKembali,
                         enabled = !state.sedangMengirim,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).testTag(FormSesiTestTag.TOMBOL_BATAL),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text("Batal")
@@ -320,7 +345,7 @@ fun FormSesiScreen(
                     Button(
                         onClick = { viewModel.simpan(onSelesai = onSelesai) },
                         enabled = state.bisaSimpan,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).testTag(FormSesiTestTag.TOMBOL_SIMPAN),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         if (state.sedangMengirim) {

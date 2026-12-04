@@ -6,10 +6,13 @@ import com.example.myfirstkmpapp.data.daftarSesiBelajarContoh
 import com.example.myfirstkmpapp.model.MataKuliah
 import com.example.myfirstkmpapp.model.SesiBelajar
 import com.example.myfirstkmpapp.model.StatusSesiBelajar
+import com.example.myfirstkmpapp.platform.PemberitahuPalsu
+import com.example.myfirstkmpapp.platform.StatusIzinNotifikasi
 import com.example.myfirstkmpapp.ui.detail.DetailSesiUiState
 import com.example.myfirstkmpapp.ui.detail.DetailSesiViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -104,6 +107,33 @@ class DetailSesiViewModelTest {
 
         val state = assertIs<DetailSesiUiState.Berhasil>(vm.uiState.value)
         assertEquals("Bedah Navigasi Compose", state.sesi.judul)
+        job.cancel()
+    }
+
+    @Test
+    fun sumberKustomMemuatStatusBerlangsungDanStatusIzinNotifikasiTerjaga() = runTest {
+        val sesi = SesiBelajar(
+            id = 77,
+            judul = "Koin DI & Testing",
+            mataKuliah = MataKuliah("IF25-22017", "Pengembangan Aplikasi Mobile", 3),
+            waktuMulai = "2026-12-04T13:00",
+            tautanMeeting = null,
+            status = StatusSesiBelajar.Berlangsung("Lab Multimedia"),
+        )
+        val vm = DetailSesiViewModel(id = 77, sumberDaftar = flowOf(listOf(sesi)))
+        store.put("detail-kustom", vm)
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.uiState.collect {}
+        }
+        advanceUntilIdle()
+
+        val state = assertIs<DetailSesiUiState.Berhasil>(vm.uiState.value)
+        assertEquals(StatusSesiBelajar.Berlangsung("Lab Multimedia"), state.sesi.status)
+
+        val pemberitahu = PemberitahuPalsu(statusAwal = StatusIzinNotifikasi.DIIZINKAN)
+        assertEquals(StatusIzinNotifikasi.DIIZINKAN, pemberitahu.statusIzin.value)
+        pemberitahu.aktifkanPengingat(state.sesi)
+        assertEquals(listOf(state.sesi), pemberitahu.sesiDiingatkan)
         job.cancel()
     }
 }

@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -45,6 +46,16 @@ import com.example.myfirstkmpapp.ui.LabelStatusSesi
 import com.example.myfirstkmpapp.ui.formatWaktuSesi
 import com.example.myfirstkmpapp.platform.Pemberitahu
 import com.example.myfirstkmpapp.ui.pengingat.PengaturanPengingat
+
+/** Penanda semantik stabil untuk UI test layar detail sesi belajar. */
+object DetailSesiTestTag {
+    const val KEMBALI = "detail_kembali"
+    const val MEMUAT = "detail_memuat"
+    const val TIDAK_DITEMUKAN = "detail_tidak_ditemukan"
+    const val KODE_SKS = "detail_kode_sks"
+    const val JUDUL = "detail_judul"
+    const val TOMBOL_MEETING = "detail_tombol_meeting"
+}
 
 /**
  * Layar penuh rincian sesi belajar (upgrade dari DialogDetailSesi untuk navigasi P5).
@@ -66,7 +77,10 @@ fun LayarDetailSesi(
             TopAppBar(
                 title = { Text("Detail Sesi Belajar", fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
-                    IconButton(onClick = onKembali) {
+                    IconButton(
+                        onClick = onKembali,
+                        modifier = Modifier.testTag(DetailSesiTestTag.KEMBALI),
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Kembali",
@@ -88,14 +102,17 @@ fun LayarDetailSesi(
             when (val ui = state) {
                 DetailSesiUiState.Memuat -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+                        CircularProgressIndicator(Modifier.testTag(DetailSesiTestTag.MEMUAT))
                     }
                 }
 
                 DetailSesiUiState.TidakDitemukan -> {
                     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                         Card(
-                            modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(),
+                            modifier = Modifier
+                                .widthIn(max = 520.dp)
+                                .fillMaxWidth()
+                                .testTag(DetailSesiTestTag.TIDAK_DITEMUKAN),
                             shape = RoundedCornerShape(16.dp),
                         ) {
                             Column(
@@ -150,6 +167,7 @@ private fun KontenDetailSesi(sesi: SesiBelajar, pemberitahu: Pemberitahu) {
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag(DetailSesiTestTag.KODE_SKS),
             )
             LabelStatusSesi(status = sesi.status)
         }
@@ -158,6 +176,7 @@ private fun KontenDetailSesi(sesi: SesiBelajar, pemberitahu: Pemberitahu) {
             text = sesi.judul.substringAfter(": "),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
+            modifier = Modifier.testTag(DetailSesiTestTag.JUDUL),
         )
 
         KartuInfoDetail(
@@ -191,7 +210,7 @@ private fun KontenDetailSesi(sesi: SesiBelajar, pemberitahu: Pemberitahu) {
             KartuInfoDetail(label = "Tautan Pertemuan", isi = tautan)
             Button(
                 onClick = { uriHandler.openUri(tautan) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(DetailSesiTestTag.TOMBOL_MEETING),
                 shape = RoundedCornerShape(12.dp),
             ) {
                 Text("Buka Tautan Meeting", fontWeight = FontWeight.SemiBold)

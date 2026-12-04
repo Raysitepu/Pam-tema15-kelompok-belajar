@@ -3,7 +3,11 @@ package com.example.myfirstkmpapp
 import androidx.lifecycle.ViewModelStore
 import com.example.myfirstkmpapp.ai.SaranSesi
 import com.example.myfirstkmpapp.data.PenyimpananSesiBelajar
+import com.example.myfirstkmpapp.data.local.DrafSesiForm
+import com.example.myfirstkmpapp.data.local.PenyimpanDraf
 import com.example.myfirstkmpapp.model.StatusSesiBelajar
+import com.example.myfirstkmpapp.platform.PemberitahuPalsu
+import com.example.myfirstkmpapp.platform.StatusIzinNotifikasi
 import com.example.myfirstkmpapp.ui.FormSesiUiState
 import com.example.myfirstkmpapp.ui.FormSesiViewModel
 import kotlinx.coroutines.CompletableDeferred
@@ -11,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -294,5 +299,98 @@ class FormSesiViewModelTest {
         assertEquals(indeksSebelum, viewModel.uiState.value.indeksMataKuliah)
         assertEquals("a".repeat(60), viewModel.uiState.value.judul)
         assertEquals("2026-10-30T19:30", viewModel.uiState.value.waktuMulai)
+    }
+
+    private class DrafMemori(var draf: DrafSesiForm? = null) : PenyimpanDraf {
+        var jumlahSimpan = 0
+        var jumlahHapus = 0
+        override suspend fun ambil(): DrafSesiForm? = draf
+        override suspend fun simpan(draf: DrafSesiForm) {
+            jumlahSimpan++
+            this.draf = draf
+        }
+        override suspend fun hapus() {
+            jumlahHapus++
+            draf = null
+        }
+    }
+
+    @Test
+    fun autoSaveDrafMenyimpanSetelahDebounceDanMemulihkanSaatDibuka() = runTest {
+        val penyimpan = DrafMemori(
+            DrafSesiForm(
+                judul = "Draf Pulih",
+                mataKuliahKode = "IF25-21012",
+                waktuMulai = "2026-11-01T10:00",
+                isOnline = true,
+                tempatAtauLink = "https://meet.google.com/draf",
+            )
+        )
+        val model = FormSesiViewModel(penyimpanDraf = penyimpan)
+        store.put("draf-pulih", model)
+        runCurrent()
+
+        assertEquals("Draf Pulih", model.uiState.value.judul)
+        assertTrue(model.uiState.value.drafTersimpan)
+        assertTrue(model.uiState.value.isOnline)
+
+        model.ubahJudul("Judul Diubah")
+        advanceTimeBy(400)
+        runCurrent()
+        assertEquals(0, penyimpan.jumlahSimpan)
+
+        advanceTimeBy(200)
+        runCurrent()
+        assertEquals(1, penyimpan.jumlahSimpan)
+        assertEquals("Judul Diubah", penyimpan.draf?.judul)
+    }
+
+    @Test
+    fun errorKirimPertahankanDrafLaluSuksesMenghapusDrafDanMemicuNotifikasi() = runTest {
+        var harusGagal = true
+        val penyimpan = DrafMemori()
+        val pemberitahu = PemberitahuPalsu(statusAwal = StatusIzinNotifikasi.DIIZINKAN)
+        val model = FormSesiViewModel(penyimpanDraf = penyimpan) { sesi ->
+            if (harusGagal) error("Server gagal")
+            PenyimpananSesiBelajar.tambah(sesi)
+            pemberitahu.aktifkanPengingat(sesi)
+        }
+        store.put("draf-kirim", model)
+        model.ubahJudul("Integrasi Koin")
+        advanceTimeBy(600)
+        runCurrent()
+        assertNotNull(penyimpan.draf)
+
+        model.simpan()
+        advanceUntilIdle()
+        assertNotNull(model.uiState.value.pesanError)
+        assertNotNull(penyimpan.draf)
+        assertTrue(pemberitahu.sesiDiingatkan.isEmpty())
+
+        harusGagal = false
+        model.simpan()
+        advanceUntilIdle()
+        assertNull(penyimpan.draf)
+        assertEquals(1, penyimpan.jumlahHapus)
+        assertFalse(model.uiState.value.drafTersimpan)
+        assertEquals(1, pemberitahu.sesiDiingatkan.size)
+    }
+
+    @Test
+    fun hapusDrafMembersihkanInputDanPenyimpanan() = runTest {
+        val penyimpan = DrafMemori(
+            DrafSesiForm("Draf Lama", "IF25-22017", "2026-11-02T09:00", false, "Lab 1")
+        )
+        val model = FormSesiViewModel(penyimpanDraf = penyimpan)
+        store.put("draf-hapus", model)
+        runCurrent()
+
+        model.hapusDraf()
+        advanceUntilIdle()
+
+        assertEquals("", model.uiState.value.judul)
+        assertFalse(model.uiState.value.drafTersimpan)
+        assertNull(penyimpan.draf)
+        assertEquals(1, penyimpan.jumlahHapus)
     }
 }
