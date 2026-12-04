@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -48,7 +49,7 @@ fun LayarSesiBelajar(
     var indeksStatus by rememberSaveable { mutableIntStateOf(0) }
     var terbaruDulu by rememberSaveable { mutableStateOf(true) }
     var tampilKelompok by rememberSaveable { mutableStateOf(false) }
-    // Posisi baru mencegah key item mempertahankan guliran dari urutan sebelumnya.
+
     val posisiDaftar = key(kataKunci, indeksStatus, terbaruDulu) {
         rememberLazyListState()
     }
@@ -60,6 +61,7 @@ fun LayarSesiBelajar(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onTambahSesi,
+                modifier = Modifier.testTag(DaftarSesiTestTag.TOMBOL_BUAT_SESI),
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = Color.White,
                 shape = RoundedCornerShape(16.dp),
@@ -93,7 +95,8 @@ fun LayarSesiBelajar(
                     }
                     TextButton(
                         onClick = { viewModel.muatUlang() },
-                        enabled = !sedangMemuat
+                        enabled = !sedangMemuat,
+                        modifier = Modifier.testTag(DaftarSesiTestTag.TOMBOL_SEGARKAN),
                     ) {
                         Text(if (sedangMemuat) "Menyinkronkan..." else "Segarkan")
                     }
@@ -116,7 +119,9 @@ fun LayarSesiBelajar(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                CircularProgressIndicator()
+                                CircularProgressIndicator(
+                                    modifier = Modifier.testTag(DaftarSesiTestTag.INDIKATOR_MEMUAT)
+                                )
                                 Text(
                                     "Memuat daftar sesi belajar...",
                                     style = MaterialTheme.typography.bodyMedium,
@@ -125,13 +130,16 @@ fun LayarSesiBelajar(
                             }
                         }
                     }
+
                     is DaftarSesiUiState.Gagal -> {
                         Box(
                             modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Card(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag(DaftarSesiTestTag.KARTU_GAGAL),
                                 shape = RoundedCornerShape(20.dp),
                                 colors = CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.surface
@@ -153,7 +161,10 @@ fun LayarSesiBelajar(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         textAlign = TextAlign.Center
                                     )
-                                    Button(onClick = { viewModel.muatUlang() }) {
+                                    Button(
+                                        onClick = { viewModel.muatUlang() },
+                                        modifier = Modifier.testTag(DaftarSesiTestTag.TOMBOL_COBA_LAGI),
+                                    ) {
                                         Text("Coba lagi")
                                     }
                                 }
@@ -176,7 +187,8 @@ fun LayarSesiBelajar(
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
+                                    .padding(start = 20.dp, end = 20.dp, bottom = 12.dp)
+                                    .testTag(DaftarSesiTestTag.BANNER_OFFLINE),
                                 shape = RoundedCornerShape(14.dp),
                                 color = MaterialTheme.colorScheme.errorContainer
                             ) {
@@ -224,7 +236,10 @@ fun LayarSesiBelajar(
                         OutlinedTextField(
                             value = kataKunci,
                             onValueChange = { kataKunci = it },
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 14.dp)
+                                .testTag(DaftarSesiTestTag.KOLOM_CARI),
                             label = { Text("Cari sesi atau mata kuliah") },
                             singleLine = true,
                             shape = RoundedCornerShape(16.dp),
@@ -267,7 +282,10 @@ fun LayarSesiBelajar(
                         }
                         LazyColumn(
                             state = posisiDaftar,
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .testTag(DaftarSesiTestTag.DAFTAR_SESI),
                             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 88.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {

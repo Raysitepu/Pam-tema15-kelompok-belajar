@@ -6,8 +6,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import com.example.myfirstkmpapp.ai.bacaKunciGeminiEnv
-import com.example.myfirstkmpapp.data.local.DriverFactory
+import com.example.myfirstkmpapp.di.modulPlatformDesktop
 import com.example.myfirstkmpapp.platform.PemberitahuDesktop
 
 fun main() = application {
@@ -17,15 +16,13 @@ fun main() = application {
         state = windowState,
         title = "PAM - Tema 15 Kelompok Belajar",
     ) {
-        val driverFactory = remember { DriverFactory() }
         val pemberitahu = remember { PemberitahuDesktop() }
+        val modulPlatform = remember(pemberitahu) {
+            modulPlatformDesktop(pemberitahu = pemberitahu)
+        }
         DisposableEffect(pemberitahu) {
             onDispose { pemberitahu.tutup() }
         }
-        App(
-            kunciGemini = bacaKunciGeminiEnv(),
-            pemberitahu = pemberitahu,
-            driverFactory = driverFactory,
-        )
+        App(modulTambahan = listOf(modulPlatform))
     }
 }

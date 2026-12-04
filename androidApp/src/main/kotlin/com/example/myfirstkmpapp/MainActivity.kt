@@ -10,7 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.myfirstkmpapp.data.local.DriverFactory
+import com.example.myfirstkmpapp.di.modulPlatformAndroid
 import com.example.myfirstkmpapp.platform.PemberitahuAndroid
 import kotlinx.coroutines.CompletableDeferred
 
@@ -46,12 +46,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            val driverFactory = remember { DriverFactory(applicationContext) }
-            App(
-                kunciGemini = BuildConfig.GEMINI_API_KEY,
-                pemberitahu = pemberitahu,
-                driverFactory = driverFactory,
-            )
+            val modulPlatform = remember {
+                modulPlatformAndroid(
+                    context = applicationContext,
+                    pemberitahu = pemberitahu,
+                    kunciGemini = BuildConfig.GEMINI_API_KEY,
+                )
+            }
+            App(modulTambahan = listOf(modulPlatform))
         }
     }
 
